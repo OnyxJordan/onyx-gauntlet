@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0e0a07">
+<meta name="theme-color" content="#0c0c0c">
 <title>Onyx Odds — __TITLE__</title>
 <meta name="description" content="Live standings for the Onyx __TITLE__.">
 <meta property="og:type" content="website">
@@ -84,15 +84,15 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
 .empty b{display:block;font:800 18px var(--ox-display);font-stretch:125%;text-transform:uppercase;color:var(--ox-200);margin-bottom:8px}
 .empty i{font:500 12px var(--ox-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ox-400);font-style:normal}
 
-/* harvest row: the same raster art as the hero, small, above the terms */
-.harvest{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;
+/* art row: the same raster art as the hero, small, above the terms */
+.artrow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;
   max-width:880px;margin:52px auto 0}
-.harvest canvas{width:100%;height:164px;display:block}
+.artrow canvas{width:100%;height:164px;display:block}
 /* Three on a phone, larger, rather than five illegible ones. */
 @media(max-width:560px){
-  .harvest{grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px}
-  .harvest canvas{height:108px}
-  .harvest canvas:nth-child(n+4){display:none}
+  .artrow{grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px}
+  .artrow canvas{height:108px}
+  .artrow canvas:nth-child(n+4){display:none}
 }
 
 /* tournament terms */
@@ -151,23 +151,24 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
 <div class="marq" aria-hidden="true"><div id="mq"></div></div>
 
 <section class="hero" data-ox-host>
-  <!-- Full bleed: the ambient texture, and the surface the leaves cascade over.
-       The turkey is its own canvas below so it is not lost behind the title. -->
-  <canvas class="hero-art" data-ox-art="field" data-ox-tone="amber" data-ox-fade="0" data-ox-calm=".6"
+  <!-- Full bleed: the ambient texture, and the surface the falling art
+       crosses. The crest is its own canvas below so it is not lost behind
+       the title. -->
+  <canvas class="hero-art" data-ox-art="field" data-ox-tone="__FIELD_TONE__" data-ox-fade="0" data-ox-calm=".6"
           data-ox-lens="0" data-ox-cell="16" data-ox-idle="200" aria-hidden="true"></canvas>
   <!-- Leaves get their own canvas at full strength. Sharing the textured one
        meant the opacity that quietened the texture dimmed the leaves with it. -->
-  <canvas class="hero-leaves" data-ox-art="none" data-ox-lens="0" data-ox-cell="9"
-          data-ox-leaves="__FALL__" data-ox-leaf-tone="__FALL_TONE__" data-ox-rain="__RAIN__"
+  <canvas class="hero-fall" data-ox-art="none" data-ox-lens="0" data-ox-cell="9"
+          data-ox-fall="__FALL__" data-ox-fall-tone="__FALL_TONE__" data-ox-rain="__RAIN__"
           aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <span class="eyebrow">__EYEBROW__</span>
     <h1>__H1A__
       <span class="gline">
-        <canvas class="mini-turkey" data-ox-art="__CREST__" data-ox-tone="amber" data-ox-fade="0"
+        <canvas class="crest" data-ox-art="__CREST__" data-ox-tone="__CREST_TONE__" data-ox-fade="0"
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
         <em>__H1B__</em>
-        <canvas class="mini-turkey flip" data-ox-art="__CREST__" data-ox-tone="amber" data-ox-fade="0"
+        <canvas class="crest flip" data-ox-art="__CREST__" data-ox-tone="__CREST_TONE__" data-ox-fade="0"
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
       </span></h1>
     <p class="hero-round">__ROUND__</p>
@@ -218,7 +219,7 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
       show places gained or lost over the last 24 hours.
     </p>
 
-    <div class="harvest" aria-hidden="true">__HARVEST__</div>
+    <div class="artrow" aria-hidden="true">__ARTROW__</div>
 
     <section class="terms">
       <h2>Tournament Terms</h2>

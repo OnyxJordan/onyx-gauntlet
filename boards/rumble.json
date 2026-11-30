@@ -17,10 +17,12 @@
   "_art_comment": "Rips rains cards instead of leaves, because the board is about ripping packs. 'rain' means they keep coming without anyone touching the page; the pointer still sheds a trail on top of that. The cards are plain trading cards drawn by the raster engine, not any publisher's artwork or trade dress.",
   "art": {
     "fall": "cardBall,cardSport",
-    "fall_tone": "amber",
+    "fall_tone": "lilac",
     "rain": 1.5,
+    "field_tone": "purple",
+    "crest_tone": "lilac",
     "crest": "cardBall",
-    "row": [["cardBall", "ember"], ["cardSport", "wheat"], ["turkey", "amber"], ["cardSport", "cranberry"], ["cardBall", "wheat"]]
+    "row": [["cardBall", "purple"], ["cardSport", "lilac"], ["mark", "purple"], ["cardSport", "blue"], ["cardBall", "lilac"]]
   },
 
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
@@ -60,5 +62,5 @@
   "excluded": [],
 
   "_final_comment": "Set true for the closing update. Changes the hero line to 'Final Standings as of'.",
-  "final": false
+  "final": true
 }

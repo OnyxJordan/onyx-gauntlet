@@ -10,26 +10,30 @@ fantasy best-ball product) beyond having briefly lived inside it; that copy was
 deleted in Onyx-BB#3 precisely so there is one source of truth. Do not put
 leaderboard code back there.
 
-## State verified 2026-11-25
+## State verified 2026-11-30
 
-The site is now **three pages**, not one, and `build.py` builds all of them in
-one run.
+The site is **three pages**, and `build.py` builds all of them in one run.
 
 | URL | What | Source row |
 |---|---|---|
 | `/` | homepage, one card per board | n/a, built from the boards |
-| `/gauntlet/` | Thanksgiving Gauntlet, Nov 20 to 27, 20,000 across 50 | `gauntlet_standings` id 1 |
-| `/rumble/` | Rips Rumble, Nov 26 to 27, 10,000 across 20 | `gauntlet_standings` id 2 |
+| `/gauntlet/` | Mini Games Gauntlet, Dec 1 to 7, 20,000 across 50 | `gauntlet_standings` id 1 |
+| `/rumble/` | Rips Rumble, Nov 26 to 27, 10,000 across 20, **final** | `gauntlet_standings` id 2 |
 
-- **The Gauntlet moved from `/` to `/gauntlet/`.** Jordan agreed to the link
-  change on 2026-11-25. The root is the homepage now.
-- **The Rumble needs three edits in Retool before it can publish**, written out
-  in [`retool/rips-rumble.md`](./retool/rips-rumble.md). Until they are done it
-  publishes a pre-round page ("Standings open soon") and the Gauntlet is
-  unaffected.
-- **The Thanksgiving theme is temporary.** Jordan, 2026-11-20: "keep this code
-  don't lose it as we will go back after this week". The purple build is tagged
-  `round-2026-11-12_purple`. The theme now lives in one place, `site.css`.
+- **The Thanksgiving theme is gone.** Jordan, 2026-11-30: "make the branding
+  fully back to Onyx type branding and I want the tailing leaves to turn into
+  Onyx O's". `site.css` now carries the real tokens read off onyxodds.com's
+  `:root`, and the shape that falls past every hero is the Onyx mark. The
+  harvest build is in git before this date, and the purple build that preceded
+  it is tagged `round-2026-11-12_purple`.
+- **A new round needs its dates changed in two places**, here and in Retool.
+  `boards/gauntlet.json` carries Dec 1 to 7; the `gauntlet-refresh` workflow
+  parks the standings with its own literal dates, and the build refuses to
+  publish when the two disagree rather than shipping one round's numbers under
+  another's ladder. See section 4.
+- **The Rumble is over**, `"final": true`, so its page says "Final standings as
+  of" and the homepage card reads FINAL. Nothing about it needs attention
+  unless a new Rips round is scheduled.
 - Still open from before: `"ThirdPartyBet"` has no `createdAt` index, and
   Retool Database offers no external connection string on this account, so the
   standings come over the webhook rather than straight from the database.
@@ -169,7 +173,8 @@ literals and left purple podium rows under an orange theme.
 | Round | Accent | Tag to restore it |
 |---|---|---|
 | Nov 12 to 18, the house look | `--ox-purple:#b038f9` | `round-2026-11-12_purple` |
-| Nov 20 to 27, Thanksgiving | `--ox-purple:#ff8a3d` harvest orange, `--ox-lilac:#ffc46b` amber, warmed greys | current |
+| Nov 20 to 27, Thanksgiving | `--ox-purple:#ff8a3d` harvest orange, `--ox-lilac:#ffc46b` amber, warmed greys | `git log -S` before 2026-12-01 |
+| Dec 1 to 7, the house look | the real onyxodds.com tokens, read off the live site's `:root` rather than eyeballed | current |
 
 Restore an earlier look with
 `git checkout <tag> -- site.css template.html onyx.js`, which leaves the board files and the
@@ -184,26 +189,42 @@ palette: green up, red down, muted flat, accent for New.
 the extras must survive any resync:
 
 - Tones `amber`, `ember`, `cranberry`, `wheat` beside the house purple set.
-- Shapes `turkey`, `leaf`, `acorn`, `pumpkin`, `wheat`, drawn with ordinary
-  canvas calls in the unit box `ball()` sets up, the same way the ball sports
-  are drawn, so they rasterise into the character ramp like everything else.
-- **Falling leaves.** `data-ox-leaves` on a canvas makes the pointer shed leaves
-  that are thrown along the swipe, flutter down, sway and fade, and that the
+  Unused since Dec 1 but kept, because a seasonal round only needs the tokens
+  back.
+- Shapes `mark` and `wordmark` (the two real Onyx logos, paths identical to the
+  `logo-mark` and `word-mark` SVGs the live site serves), `cardBall` and
+  `cardSport`, and the seasonal `turkey`, `leaf`, `acorn`, `pumpkin`, `wheat`,
+  all drawn with ordinary canvas calls in the unit box `ball()` sets up, the
+  same way the ball sports are drawn, so they rasterise into the character ramp
+  like everything else.
+  **`wordmark` does not survive the raster below about 40 cells** and lands as a
+  block of characters. Use `mark` anywhere small: the art row, the crests, the
+  falling particles.
+- **Falling shapes.** `data-ox-fall` on a canvas makes the pointer shed shapes
+  that are thrown along the swipe, drift down, sway and fade, and that the
   pointer shoves aside and drags around itself so the cascade parts rather than
-  being passed through. They keep falling after the pointer leaves, so `tick()`
-  treats a canvas with leaves in the air as hot and gives it the full frame
+  being passed through. `data-ox-rain` adds some per second on their own, for a
+  page nobody is touching. They keep falling after the pointer goes, so `tick()`
+  treats a canvas with any in the air as hot and gives it the full frame
   clock instead of the idle 20fps. Capped at 46, spawned every 26ms (twice on a
   fast drag), and off entirely under `prefers-reduced-motion`.
 
-  Three things here were each a failed attempt first, so do not undo them:
+  Four things here were each a failed attempt first, so do not undo them:
 
-  - **They sample the real `SHAPES.leaf` silhouette**, rasterised once into
-    `LEAFMASK` and read back per particle with that particle's rotation and
-    size. A five-lobed radial blob was tried and never read as a leaf at any
-    size.
-  - **They have their own canvas** (`.hero-leaves`, `data-ox-art="none"`, which
+  - **They sample the real silhouette**, rasterised once per shape into the
+    `fallMask` cache and read back per particle with that particle's rotation
+    and size. A five-lobed radial blob was tried for the leaf and never read as
+    a leaf at any size; the same approach is what makes the Onyx mark legible at
+    13 cells.
+  - **A made object does not tumble.** `this.flat` (every shape in the list a
+    card or a logo) keeps the face to the viewer, rocks instead of turning,
+    falls at a steady rate and draws solid. A card or a logo turning end over
+    end reads as a bug. `this.portrait` (cards only) is the separate question of
+    width: the mark is drawn to fill its square, so narrowing it squashes the
+    logo.
+  - **They have their own canvas** (`.hero-fall`, `data-ox-art="none"`, which
     draws nothing). Sharing the textured canvas meant the opacity that quietened
-    the background texture dimmed the leaves to the same 13%.
+    the background texture dimmed them to the same 13%.
   - **`data-ox-lens="0"`** switches off the pointer bulge and ripple for a
     canvas. With the lens left on, the leaves looked like debris on water rather
     than a cascade. The lens stays on everywhere else.

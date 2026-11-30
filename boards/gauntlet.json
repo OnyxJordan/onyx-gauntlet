@@ -5,21 +5,23 @@
   "snapshot_id": 1,
   "sql": "sql/gauntlet.sql",
   "nav_label": "Mini Games Gauntlet",
-  "title": "Thanksgiving Gauntlet",
-  "eyebrow": "Thanksgiving",
+  "title": "Mini Games Gauntlet",
+  "eyebrow": "Mini Games",
   "headline": [
-    "Thanksgiving",
+    "Mini Games",
     "Gauntlet"
   ],
   "ranked_by": "Ranked By Stake",
 
   "_art_comment": "The raster art. 'fall' is the shape that drifts past the headline, 'rain' how many a second arrive from above on their own (0 = only the pointer sheds them), 'crest' the pair flanking the headline, 'row' the strip above the terms as [shape, tone] pairs.",
   "art": {
-    "fall": "leaf",
-    "fall_tone": "ember",
-    "rain": 0,
-    "crest": "turkey",
-    "row": [["leaf", "ember"], ["acorn", "wheat"], ["turkey", "amber"], ["pumpkin", "ember"], ["wheat", "wheat"]]
+    "fall": "mark",
+    "fall_tone": "purple",
+    "rain": 1.1,
+    "field_tone": "purple",
+    "crest_tone": "purple",
+    "crest": "mark",
+    "row": [["mark", "purple"], ["mark", "lilac"], ["mark", "blue"], ["mark", "lilac"], ["mark", "purple"]]
   },
 
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
@@ -29,8 +31,8 @@
   "qualifier": "Sweepstakes play only.",
   "tiebreak": "rounds",
   "_window_comment": "Inclusive YYYY-MM-DD bounds, Eastern. Must match the Custom range you set on the dashboard's Leaderboard tab.",
-  "start_date": "2026-11-20",
-  "end_date": "2026-11-27",
+  "start_date": "2026-12-01",
+  "end_date": "2026-12-07",
   "_prizes_comment": "Keys are a rank ('7') or an inclusive range ('10-20'). 'pool' is a checksum: the build aborts if the ladder does not sum to it. These values mirror PRIZE_TABLE in the dashboard's frontend/utils/format.ts, so change both together.",
   "_cap_comment": "How many ranks the page lists. HARD CAP, same rule as the Rumble: the entry count is not published, so the Players tile is the ranks listed and nothing computes the field.",
   "cap": 1000,

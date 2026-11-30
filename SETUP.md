@@ -27,7 +27,7 @@ standings up right now.
    It defaults to All. Forgetting is the easiest way to publish standings that
    pay the wrong people.
 4. Range buttons, choose **Custom**, enter the dates from the board file
-   (`boards/gauntlet.json`, currently `2026-11-20` to `2026-11-27`), press **Go**.
+   (`boards/gauntlet.json`, currently `2026-12-01` to `2026-12-07`), press **Go**.
    Do not use the "Last 7 days" preset. It is backward looking and slides
    forward every day, so it stops matching the round.
 5. **Export HTML**, top right of the leaderboard card
@@ -141,6 +141,11 @@ so they can be rebuilt or understood later.
 
 Does the slow work, with nothing waiting on it.
 
+**A new round means changing the dates in both blocks below** so they match
+`boards/gauntlet.json`. The build refuses to publish when the parked window and
+the board file disagree, because shipping one round's numbers under another
+round's prize ladder pays the wrong people.
+
 - Trigger: **Schedule**, hourly. Webhook trigger off.
 - Block `standings`: Resource query on **analytics-reader**, the full standings
   SQL with the round's dates written in. Block timeout **600000**.
@@ -151,7 +156,7 @@ Does the slow work, with nothing waiting on it.
 
   ```sql
   INSERT INTO gauntlet_standings (id, refreshed_at, round_start, round_end, row_count, payload)
-  VALUES (1, now(), '2026-11-12', '2026-11-18', {{ standings.data.length }}, {{ JSON.stringify(standings.data) }}::jsonb)
+  VALUES (1, now(), '2026-12-01', '2026-12-07', {{ standings.data.length }}, {{ JSON.stringify(standings.data) }}::jsonb)
   ON CONFLICT (id) DO UPDATE SET
     refreshed_at = EXCLUDED.refreshed_at,
     round_start  = EXCLUDED.round_start,

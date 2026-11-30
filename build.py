@@ -766,15 +766,17 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # the headline and shows its own row above the
                                # terms, so two boards in one round still read
                                # as two different contests.
-                               ("__FALL__", art.get("fall", "leaf")),
-                               ("__FALL_TONE__", art.get("fall_tone", "ember")),
+                               ("__FALL__", art.get("fall", "mark")),
+                               ("__FALL_TONE__", art.get("fall_tone", "purple")),
                                ("__RAIN__", str(art.get("rain", 0))),
-                               ("__CREST__", art.get("crest", "turkey")),
-                               ("__HARVEST__", art_row(
+                               ("__CREST__", art.get("crest", "mark")),
+                               ("__CREST_TONE__", art.get("crest_tone", "purple")),
+                               ("__FIELD_TONE__", art.get("field_tone", "purple")),
+                               ("__ARTROW__", art_row(
                                    [tuple(s) for s in art.get("row", [])]
-                                   or [("leaf", "ember"), ("acorn", "wheat"),
-                                       ("turkey", "amber"), ("pumpkin", "ember"),
-                                       ("wheat", "wheat")])),
+                                   or [("mark", "purple"), ("mark", "lilac"),
+                                       ("mark", "blue"), ("mark", "lilac"),
+                                       ("mark", "purple")])),
                                # Board pages sit one directory down, so
                                # the shared assets are reached relatively.
                                ("__UP__", here(cfg)),
@@ -824,7 +826,13 @@ def board_card(cfg, stats, up=""):
     paid = stats["paid"] if stats else sum(1 for v in table if v > 0)
     players = f"{len(stats['rows']):,}" if stats else "&mdash;"
     folder = Path(cfg["out"]).parent
-    art = "turkey" if cfg["slug"] == "gauntlet" else "pumpkin"
+    # The card wears the board's own crest, in the board's own tone, so a card
+    # never has to be edited when a board's art changes. Hardcoding a shape per
+    # slug here is what left these two rendering last season's art after the
+    # board files had already moved on.
+    card_art = cfg.get("art", {})
+    art = card_art.get("crest", "mark")
+    art_tone = card_art.get("crest_tone", "purple")
     # Only link to a board that has a page. Before a round opens there are no
     # standings to publish, so the page does not exist yet and a link to it
     # would be a 404 on the front door.
@@ -834,7 +842,7 @@ def board_card(cfg, stats, up=""):
     cta = ('<span class="btn sm">View Standings</span>' if live
            else '<span class="btn sm" aria-disabled="true">Standings Open Soon</span>')
     return f"""{open_tag}
-        <canvas data-ox-art="{art}" data-ox-tone="amber" data-ox-fade="0"
+        <canvas data-ox-art="{art}" data-ox-tone="{art_tone}" data-ox-fade="0"
                 data-ox-calm=".45" data-ox-cell="5" data-ox-lens="0" aria-hidden="true"></canvas>
         <span class="bflag {klass}">{label}</span>
         <h2>{head[0]} <em>{head[-1]}</em></h2>
@@ -892,7 +900,7 @@ def write_home(built):
     # The stamp is the freshest board's, not now(): it is the age of the
     # numbers on the cards, and saying "now" would overstate them.
     when = max((b["when"] for b in built), default=datetime.datetime.now(EASTERN))
-    words = ["Onyx Thanksgiving"] + [c.get("title", c["slug"]) for c in boards] \
+    words = ["Onyx Leaderboards"] + [c.get("title", c["slug"]) for c in boards] \
         + [f"{pool:,} Bonus Onyx Cash", "Live Standings"]
 
     html = HOME_TEMPLATE.read_text()

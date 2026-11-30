@@ -340,9 +340,9 @@
 
   // Falling particles draw a real silhouette from SHAPES, rasterised once into
   // an alpha grid here, then sampled per particle with its own rotation and
-  // size. So a leaf on the wind is the same shape as the one in the harvest
+  // size. So a leaf on the wind is the same shape as the one in the art
   // row rather than a lookalike, and a board can fall something else entirely
-  // by naming it: data-ox-leaves="card".
+  // by naming it: data-ox-fall="card".
   // Exposed so the shape grid can be inspected at the size it is drawn at.
   if (typeof window !== 'undefined') window.__oxShapes = SHAPES;
 
@@ -366,25 +366,34 @@
     this.cell = +cv.dataset.oxCell || 0;
     this.fade = cv.dataset.oxFade !== '0';
     this.calm = +cv.dataset.oxCalm || 1;    // < 1 = a quieter wave
-    // data-ox-lens="0": no pointer bulge and no ripple ring. On the
-    // Thanksgiving hero the pointer is supposed to shed leaves, and the lens
-    // read as a competing water ripple underneath them.
+    // data-ox-lens="0": no pointer bulge and no ripple ring. On a hero where
+    // the pointer is supposed to shed falling shapes, the lens read as a
+    // competing water ripple underneath them.
     this.lens = cv.dataset.oxLens !== '0';
     this.mx = -1e4; this.my = -1e4; this.tx = -1e4; this.ty = -1e4;
     this.visible = false; this.t0 = performance.now();
-    // data-ox-leaves: the pointer sheds leaves that flutter down and fade.
+    // data-ox-fall: the pointer sheds shapes that drift down and fade.
     // They keep falling after the pointer has gone, which is the whole charm
     // of it, so the frame loop stays awake while any are still in the air.
-    this.leaves = []; this.leavesOn = cv.dataset.oxLeaves !== undefined;
-    // data-ox-leaves names what falls. A comma separated list falls a mix,
+    this.fall = []; this.fallOn = cv.dataset.oxFall !== undefined;
+    // data-ox-fall names what falls. A comma separated list falls a mix,
     // picked per particle: one shape repeating reads as a pattern, not as a
     // handful of cards.
-    this.fallShapes = (cv.dataset.oxLeaves || 'leaf').split(',')
+    this.fallShapes = (cv.dataset.oxFall || 'mark').split(',')
       .map(function (s) { return s.trim(); }).filter(Boolean);
     this.fallShape = this.fallShapes[0];
     // Flat things keep their face to the viewer and rock; only a leaf tumbles.
-    this.flat = this.fallShapes.every(function (s) { return s.indexOf('card') === 0; });
-    this.leafTone = TONES[cv.dataset.oxLeafTone] || TONES.ember;
+    // "Flat" means a made object rather than something organic: it keeps its
+    // face to the viewer, rocks instead of tumbling, falls at a steady rate
+    // and is drawn solid. A leaf tumbles because leaves do; a card or a logo
+    // turning end over end just looks like a mistake.
+    this.flat = this.fallShapes.every(function (s) {
+      return s.indexOf('card') === 0 || s === 'mark' || s === 'wordmark';
+    });
+    // Only a card is taller than it is wide. The Onyx mark is drawn to fill
+    // its square, so narrowing it would squash the logo.
+    this.portrait = this.fallShapes.every(function (s) { return s.indexOf('card') === 0; });
+    this.fallTone = TONES[cv.dataset.oxFallTone] || TONES.purple;
     // data-ox-rain="1.6": that many a second drift in from above the canvas
     // whether or not anyone is pointing at it, so the page rains on its own
     // and the pointer trail is an extra rather than the only way to see any.
@@ -406,7 +415,7 @@
       // entering: jump straight to the pointer (easing in from -1e4 took 2-3 s to arrive)
       if (self.mx < -1e3) { self.mx = self.tx; self.my = self.ty; }
       self.hot = true;
-      if (self.leavesOn && !REDUCED) {
+      if (self.fallOn && !REDUCED) {
         var nw = performance.now();
         // pointer speed in cells per second, so leaves can be thrown along the
         // direction of the swipe and shoved aside as it passes
@@ -466,15 +475,16 @@
     // desktop does, so a card sized for the desktop hero covered a quarter of
     // the phone one. Scale the size and the count with the width of the grid.
     var k = this.flat ? Math.max(0.45, Math.min(1, this.cols / 150)) : 1;
-    if (this.leaves.length > (this.flat ? Math.max(4, Math.round(9 * k)) : 46)) return;
+    if (this.fall.length > (this.flat ? Math.max(4, Math.round(9 * k)) : 46)) return;
     var r = Math.random;
-    this.leaves.push({
+    this.fall.push({
       x: x + (r() - 0.5) * 2.2, y: y + (r() - 0.5) * 1.3,
       // In cells. A card needs more than a leaf: it is read by its straight
       // edges and its frame, and both need several cells each to exist.
       // Cards are big: a smaller one has no room for the laces, which is the
       // detail that makes the football a football rather than a lozenge.
-      r: this.flat ? (13.5 + r() * 5) * k : 7.2 + r() * 4.6,
+      r: this.flat ? (this.portrait ? 13.5 + r() * 5 : 7 + r() * 3) * k
+                   : 7.2 + r() * 4.6,
       // A card barely turns. Even a slow spin walks it to 90 degrees over a
       // ten second fall, and on its edge it is a stick, not a card.
       sh: this.fallShapes[(r() * this.fallShapes.length) | 0],
@@ -572,11 +582,11 @@
     // colour than the shape behind them, but through the same ramp and the
     // same grid, so they read as part of the art rather than sprites on top.
     var lb = null;
-    if (this.leaves.length) {
+    if (this.fall.length) {
       var ds = dt / 1000;
       lb = [[], [], [], [], [], [], [], []];
-      for (var li = this.leaves.length - 1; li >= 0; li--) {
-        var lf = this.leaves[li];
+      for (var li = this.fall.length - 1; li >= 0; li--) {
+        var lf = this.fall[li];
         lf.age += ds;
 
         // The pointer shoves leaves out of its way and drags them round it, so
@@ -602,16 +612,16 @@
         lf.x += (lf.vx + Math.sin(lf.age * lf.swayF + lf.ph) * lf.swayA) * ds;
         lf.y += lf.vy * ds;
         lf.rot += lf.spin * ds;
-        if (lf.age > lf.life || lf.y > rows + 3) { this.leaves.splice(li, 1); continue; }
+        if (lf.age > lf.life || lf.y > rows + 3) { this.fall.splice(li, 1); continue; }
         // in for a quarter second, out over the last second and a bit
         var la = Math.min(1, lf.age / 0.25) * Math.min(1, (lf.life - lf.age) / 1.2);
         // The leaf itself, sampled from the real maple silhouette rather than
         // approximated. A lobed blob never read as a leaf at any size; this is
-        // the same shape the harvest row draws, rotated per particle.
+        // the same shape the art row draws, rotated per particle.
         var LM = fallMask(lf.sh || this.fallShape), LN = LEAFN;
         var cs = Math.cos(lf.rot), sn = Math.sin(lf.rot);
         // A card is taller than it is wide; a leaf is drawn in a square.
-        var rx = this.flat ? lf.r * 0.72 : lf.r, ry = lf.r;
+        var rx = this.portrait ? lf.r * 0.72 : lf.r, ry = lf.r;
         var x0 = Math.max(0, Math.floor(lf.x - rx - 1)), x1 = Math.min(cols - 1, Math.ceil(lf.x + rx + 1));
         var y0 = Math.max(0, Math.floor(lf.y - ry / 1.6 - 1)), y1 = Math.min(rows - 1, Math.ceil(lf.y + ry / 1.6 + 1));
         for (var ly = y0; ly <= y1; ly++) {
@@ -648,7 +658,7 @@
       for (var j = 0; j < arr.length; j += 3) c.fillText(arr[j], arr[j + 1] * this.cw, arr[j + 2] * this.ch);
     }
     if (lb) {
-      var ln = this.leafTone;
+      var ln = this.fallTone;
       for (var bl = 0; bl < 8; bl++) {
         var la2 = lb[bl]; if (!la2.length) continue;
         c.fillStyle = 'rgba(' + ln[0] + ',' + ln[1] + ',' + ln[2] + ',' + ((bl + 1) / 8).toFixed(3) + ')';
@@ -675,7 +685,7 @@
       // else redraws at its own cadence, which for an ambient texture nobody
       // is looking at is far slower than the screen.
       a.pour(now);
-      if (a.hot || a.leaves.length || a.rain || now - a.lastDraw >= a.idleGap) {
+      if (a.hot || a.fall.length || a.rain || now - a.lastDraw >= a.idleGap) {
         a.lastDraw = now;
         a.draw(now);
       }
