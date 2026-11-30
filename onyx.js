@@ -475,7 +475,15 @@
     // desktop does, so a card sized for the desktop hero covered a quarter of
     // the phone one. Scale the size and the count with the width of the grid.
     var k = this.flat ? Math.max(0.45, Math.min(1, this.cols / 150)) : 1;
-    if (this.fall.length > (this.flat ? Math.max(4, Math.round(9 * k)) : 46)) return;
+    // How many may be in the air at once. A trading card is drawn at twice the
+    // radius of a logo and in portrait, so it covers roughly four times the
+    // area: nine cards fill a hero that nine logos leave empty. Sharing one cap
+    // between them is what made the logos read as stop-start, because nothing
+    // new could arrive until one of the nine had finished falling.
+    var cap = this.flat ? (this.portrait ? Math.max(4, Math.round(9 * k))
+                                         : Math.max(8, Math.round(22 * k)))
+                        : 46;
+    if (this.fall.length > cap) return;
     var r = Math.random;
     this.fall.push({
       x: x + (r() - 0.5) * 2.2, y: y + (r() - 0.5) * 1.3,
@@ -513,10 +521,16 @@
   Art.prototype.pour = function (now) {
     if (!this.rain || REDUCED || !this.cols) return;
     if (!this.lastRain) { this.lastRain = now; return; }
-    var due = (now - this.lastRain) / 1000 * this.rain;
-    if (due < 1) return;
+    // Carry the fraction rather than discarding it. Resetting the clock on
+    // every drop threw away whatever was owed below a whole one, so the real
+    // rate sat under the requested one and the spacing wandered, which is what
+    // reads as an uneven rhythm. Capped so a long frame, or a tab coming back
+    // from the background, arrives as a few rather than as a clump.
+    this.owed = Math.min(3, (this.owed || 0)
+                            + (now - this.lastRain) / 1000 * this.rain);
     this.lastRain = now;
-    for (var i = 0; i < Math.min(3, Math.floor(due)); i++) {
+    while (this.owed >= 1) {
+      this.owed -= 1;
       this.shed(Math.random() * this.cols, -9, true);
     }
   };
