@@ -17,7 +17,7 @@ The site is **three pages**, and `build.py` builds all of them in one run.
 | URL | What | Source row |
 |---|---|---|
 | `/` | homepage, one card per board | n/a, built from the boards |
-| `/gauntlet/` | Mini Games Gauntlet, Dec 1 to 7, 20,000 across 50 | `gauntlet_standings` id 1 |
+| `/gauntlet/` | Mini Games Gauntlet, Dec 1 to 7 (Mon), 10,000 across 20 (Jordan 12/1) | `gauntlet_standings` id 1 |
 | `/rumble/` | Rips Rumble, Nov 26 to 27, 10,000 across 20, **final** | `gauntlet_standings` id 2 |
 
 - **The Thanksgiving theme is gone.** Jordan, 2026-11-30: "make the branding
