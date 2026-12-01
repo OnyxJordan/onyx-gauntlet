@@ -105,7 +105,7 @@ Regenerate this any time with `python3 build.py --print-sql scheduled --board ru
 
 ```sql
 INSERT INTO gauntlet_standings (id, refreshed_at, round_start, round_end, row_count, payload)
-VALUES (2, now(), '2026-11-26', '2026-11-27', {{ rips.data.length }}, {{ JSON.stringify(rips.data) }}::jsonb)
+VALUES (2, now(), '2026-12-01', '2026-12-07', {{ rips.data.length }}, {{ JSON.stringify(rips.data) }}::jsonb)
 ON CONFLICT (id) DO UPDATE SET
   refreshed_at = EXCLUDED.refreshed_at,
   round_start  = EXCLUDED.round_start,
