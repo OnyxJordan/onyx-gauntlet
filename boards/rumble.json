@@ -33,24 +33,24 @@
   "tiebreak": "packs",
 
   "_window_comment": "Inclusive YYYY-MM-DD bounds, Eastern. Two days only.",
-  "start_date": "2026-11-26",
-  "end_date": "2026-11-27",
+  "start_date": "2026-12-01",
+  "end_date": "2026-12-07",
 
   "_prizes_comment": "The original Gauntlet ladder: 10,000 across 20 places. 'pool' is a checksum and the build aborts if the ladder does not sum to it.",
   "_cap_comment": "How many ranks the page lists, and so how many it can search. HARD CAP. Jordan, 2026-11-25: \"I don't want more than 1000 it's a hard cap I don't want the public to know exactly how many enter\". So nothing on the page may count or imply the size of the field: the Players tile shows the ranks listed, not the entrants, and the query must never carry a total back. Ranks past 1000 are off the board and cannot be searched for; that is the accepted trade.",
   "cap": 1000,
-  "pool": 10000,
+  "pool": 5000,
   "prizes": {
-    "1": 2500,
-    "2": 2000,
-    "3": 1500,
-    "4": 1000,
-    "5": 750,
-    "6": 500,
-    "7": 250,
-    "8": 200,
-    "9": 200,
-    "10-20": 100
+    "1": 1250,
+    "2": 1000,
+    "3": 750,
+    "4": 500,
+    "5": 375,
+    "6": 250,
+    "7": 125,
+    "8": 100,
+    "9": 100,
+    "10-20": 50
   },
 
   "_affiliate_comment": "Affiliates are in, as on the Gauntlet since 2026-11-20. The Rips query has no affiliate clause at all.",
@@ -62,5 +62,5 @@
   "excluded": [],
 
   "_final_comment": "Set true for the closing update. Changes the hero line to 'Final Standings as of'.",
-  "final": true
+  "final": false
 }

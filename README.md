@@ -7,7 +7,7 @@ script:
 |---|---|---|---|
 | `/` | homepage | | |
 | `/gauntlet/` | Mini Games Gauntlet | Dec 1 to 7 | 10,000 across 20 |
-| `/rumble/` | Rips Rumble | Nov 26 to 27 | 10,000 across 20 |
+| `/rumble/` | Rips Rumble | Dec 1 to 7 | 5,000 across 20 |
 
 Publishing is a git commit. Whatever is committed is what the world sees, so
 there is no hosting API key, no upload step and no third party account in the

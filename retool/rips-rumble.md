@@ -81,8 +81,8 @@ FROM "RipsWalletTransaction" rwt
 JOIN "User" u ON u.id = rwt."userId"
 LEFT JOIN internal_users iu ON iu.id = rwt."userId"
 WHERE rwt.operation = 'DEBIT'
-  AND rwt."createdAt" >= '2026-11-26'::date::timestamp AT TIME ZONE 'America/New_York'
-  AND rwt."createdAt" <  ('2026-11-27'::date + 1)::timestamp AT TIME ZONE 'America/New_York'
+  AND rwt."createdAt" >= '2026-12-01'::date::timestamp AT TIME ZONE 'America/New_York'
+  AND rwt."createdAt" <  ('2026-12-07'::date + 1)::timestamp AT TIME ZONE 'America/New_York'
   AND iu.id IS NULL
 
 GROUP BY u.id

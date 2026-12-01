@@ -18,7 +18,7 @@ The site is **three pages**, and `build.py` builds all of them in one run.
 |---|---|---|
 | `/` | homepage, one card per board | n/a, built from the boards |
 | `/gauntlet/` | Mini Games Gauntlet, Dec 1 to 7 (Mon), 10,000 across 20 (Jordan 12/1) | `gauntlet_standings` id 1 |
-| `/rumble/` | Rips Rumble, Nov 26 to 27, 10,000 across 20, **final** | `gauntlet_standings` id 2 |
+| `/rumble/` | Rips Rumble, Dec 1 to 7 (Mon), 5,000 across 20, half of last round (Jordan 12/1) | `gauntlet_standings` id 2 |
 
 - **The Thanksgiving theme is gone.** Jordan, 2026-11-30: "make the branding
   fully back to Onyx type branding and I want the tailing leaves to turn into
@@ -31,9 +31,12 @@ The site is **three pages**, and `build.py` builds all of them in one run.
   parks the standings with its own literal dates, and the build refuses to
   publish when the two disagree rather than shipping one round's numbers under
   another's ladder. See section 4.
-- **The Rumble is over**, `"final": true`, so its page says "Final standings as
-  of" and the homepage card reads FINAL. Nothing about it needs attention
-  unless a new Rips round is scheduled.
+- **The Rumble runs again Dec 1 to 7**, 5,000 across 20 (Jordan 12/1: "all
+  prizes should be 50% of what they were the week before", so the Gauntlet is
+  10,000 and the Rumble 5,000). Its dates also live in step 2b of the
+  `gauntlet-refresh` workflow in Retool (`retool/rips-rumble.md`). Until that is
+  changed to Dec 1 to 7 the build refuses to publish the Rumble and its page
+  stays as the Nov 26 to 27 final; the Gauntlet is unaffected.
 - Still open from before: `"ThirdPartyBet"` has no `createdAt` index, and
   Retool Database offers no external connection string on this account, so the
   standings come over the webhook rather than straight from the database.
