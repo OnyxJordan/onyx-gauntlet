@@ -181,7 +181,7 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
         <canvas class="crest flip" data-ox-art="cardBall" data-ox-tone="lilac" data-ox-fade="0"
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
       </span></h1>
-    <p class="hero-sub">Ranked By Packs Opened</p>
+    <p class="hero-sub">Ranked By Amount Staked On Packs</p>
   </div>
   <div class="wrap">
     <div class="stats">
@@ -239,7 +239,7 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
       <h2>Tournament Terms</h2>
       <ul>
         <li>The Rips Rumble runs December 1 to 7, 2026, inclusive, Eastern time.</li>
-        <li>Players are ranked by total spent opening Rips packs during that window.
+        <li>Players are ranked by total amount staked on Rips packs during that window.
             Where two players are level, the one with more packs ranks higher.</li>
         <li>The top 20 places share 5,000 in Onyx Cash prizes, awarded as
             shown in the Prize column.</li>
@@ -272,7 +272,7 @@ var ABSENT='Players appear after their first Rips pack';
   if(!el)return;
   /* 5,000 and 20 are filled from round.json at build time, so the
      marquee cannot promise a pool or a place count the board does not pay. */
-  var words=['Rips Rumble','Live Standings','5,000 Onyx Cash Prizes','Top 20 Win','Ranked By Packs Opened'];
+  var words=['Rips Rumble','Live Standings','5,000 Onyx Cash Prizes','Top 20 Win','Ranked By Amount Staked On Packs'];
   var run='';
   for(var k=0;k<2;k++){
     run+='<span>';
