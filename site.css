@@ -64,9 +64,13 @@ a{color:inherit;text-decoration:none}
 .tab:focus-visible{outline:2px solid var(--ox-purple);outline-offset:3px}
 .tab i{display:none;font-style:normal}
 .acts{display:flex;align-items:center;gap:16px}
-.markc{display:block;width:20px;color:var(--ox-purple);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-.markc:hover{transform:rotateY(180deg)}
-.markc svg{display:block;width:100%;height:auto}
+/* The mark leads the wordmark, as in the app. It keeps the brand purple
+   against the white wordmark beside it, so the rule above that colours
+   .brand svg white has to be overridden here. */
+.brand .mark{display:block;width:17px;color:var(--ox-purple);flex-shrink:0;
+  transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.brand:hover .mark{transform:rotateY(180deg)}
+.brand .mark svg{display:block;width:100%;height:auto;color:inherit}
 
 /* bracket button: [ LABEL ] */
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
