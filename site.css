@@ -134,6 +134,14 @@ a{color:inherit;text-decoration:none}
 .hero-round{margin:0 0 6px;font:600 clamp(12px,1.3vw,15px)/1.6 var(--ox-mono);
   letter-spacing:.12em;text-transform:uppercase;color:var(--ox-200)}
 
+/* The update stamp. Sits directly above what it describes, the table on a
+   board page and the cards on the homepage, rather than in the hero: someone
+   checking how current the numbers are is looking at the numbers. Dimmer than
+   the row count beneath it, because when the figures were last recalculated
+   matters less than what is being shown. Shared, so both pages use it. */
+.stamp{margin:0 0 14px;font:500 11px var(--ox-mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ox-mut)}
+
 /* stat strip */
 .stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   border-top:1px solid var(--ox-stroke);border-bottom:1px solid var(--ox-stroke)}
