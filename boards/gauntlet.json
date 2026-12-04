@@ -11,7 +11,7 @@
     "Mini Games",
     "Gauntlet"
   ],
-  "ranked_by": "Ranked By Stake",
+  "ranked_by": "Ranked By Total Onyx Cash Staked",
 
   "_art_comment": "The raster art. 'fall' is the shape that drifts past the headline, 'rain' how many a second arrive from above on their own (0 = only the pointer sheds them), 'crest' the pair flanking the headline, 'row' the strip above the terms as [shape, tone] pairs.",
   "art": {

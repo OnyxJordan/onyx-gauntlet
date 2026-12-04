@@ -47,6 +47,11 @@ select{cursor:pointer;padding-right:34px;
   background-image:linear-gradient(45deg,transparent 50%,var(--ox-400) 50%),linear-gradient(135deg,var(--ox-400) 50%,transparent 50%);
   background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .showing{font:500 11px var(--ox-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ox-400);margin-bottom:12px}
+/* The update stamp, directly above the table as in the app. Dimmer than the
+   row count below it: when the numbers were last recalculated matters less
+   than what is being shown. */
+.stamp{margin:0 0 14px;font:500 11px var(--ox-mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ox-mut)}
 
 /* board */
 .board{border:1px solid var(--ox-stroke);background:var(--ox-ink)}
@@ -67,9 +72,12 @@ td{padding:13px 16px;vertical-align:middle}
 .rk{font:900 20px/1 var(--ox-raster);color:var(--ox-200);min-width:30px;display:inline-block}
 tr.t1 .rk,tr.t2 .rk,tr.t3 .rk{color:var(--ox-purple);font-size:24px}
 .who{font:500 13px var(--ox-mono);letter-spacing:.06em;color:var(--ox-white)}
-.pz{display:inline-block;border:1px solid var(--ox-purple);color:var(--ox-lilac);
+/* Prizes are green because money is green everywhere else in Onyx: the wallet
+   chip, the balance, the cash tiles. Purple is the brand and the ranking, green
+   is what you win. First place is filled, the rest outlined. */
+.pz{display:inline-block;border:1px solid var(--ox-green);color:var(--ox-mint);
   font:500 11px var(--ox-mono);letter-spacing:.06em;padding:4px 11px;border-radius:999px}
-tr.t1 .pz{background:var(--ox-purple);color:#241206}
+tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-mint)}
 .pz0{color:var(--ox-600);font:500 12px var(--ox-mono)}
 
 /* movement since the previous update */
@@ -77,7 +85,7 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
 .mv.up{color:var(--ox-green)}
 .mv.dn{color:var(--ox-neg)}
 .mv.sm{color:var(--ox-mut)}
-.mv.nw{color:var(--ox-purple)}
+.mv.nw{color:var(--ox-200)}
 .mv s{text-decoration:none;font-size:10px;margin-right:3px}
 
 .empty{padding:56px 16px;text-align:center}
@@ -162,7 +170,12 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
           data-ox-fall="__FALL__" data-ox-fall-tone="__FALL_TONE__" data-ox-rain="__RAIN__"
           aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <span class="eyebrow">__EYEBROW__</span>
+    <!-- Order follows the in-app Leaderboards tab: the round window above the
+         title, the ranking rule under it. The first thing read is which week
+         this is, the last is how places are decided. The update stamp used to
+         sit here and now sits directly above the table, where someone checking
+         how current the numbers are is actually looking. -->
+    <p class="hero-round">__ROUND__</p>
     <h1>__H1A__
       <span class="gline">
         <canvas class="crest" data-ox-art="__CREST__" data-ox-tone="__CREST_TONE__" data-ox-fade="0"
@@ -171,20 +184,20 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
         <canvas class="crest flip" data-ox-art="__CREST__" data-ox-tone="__CREST_TONE__" data-ox-fade="0"
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
       </span></h1>
-    <p class="hero-round">__ROUND__</p>
-    <p class="hero-sub">__UPDATED__</p>
+    <p class="hero-sub">__RANKED_BY__</p>
   </div>
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b id="sPlayers">0</b><i>Players</i></div>
-      <div class="stat"><b id="sPool">0</b><i>Bonus Onyx Cash</i></div>
-      <div class="stat"><b class="live" id="sPaid">0</b><i>Winning Places</i></div>
+      <div class="stat"><b id="sPool">0</b><i>Onyx Cash Prizes</i></div>
+      <div class="stat"><b class="live" id="sPaid">0</b><i>Winners</i></div>
     </div>
   </div>
 </section>
 
 <main class="main">
   <div class="wrap">
+    <p class="stamp">__UPDATED__</p>
     <div class="ctl">
       <div class="srch">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -227,7 +240,7 @@ tr.t1 .pz{background:var(--ox-purple);color:#241206}
         <li>The __TITLE__ runs __ROUND__, inclusive, Eastern time.</li>
         <li>Players are ranked by __MEASURE__ during that window.__SWEEPS__
             Where two players are level, the one with more __UNIT__ ranks higher.</li>
-        <li>The top __PLACES__ places share __POOL__ Bonus Onyx Cash, awarded as
+        <li>The top __PLACES__ places share __POOL__ in Onyx Cash prizes, awarded as
             shown in the Prize column.</li>
         <li>Prizes are credited within 48 hours of the completion of the
             tournament.</li>
@@ -258,7 +271,7 @@ var ABSENT='__ABSENT__';
   if(!el)return;
   /* __POOL__ and __PLACES__ are filled from round.json at build time, so the
      marquee cannot promise a pool or a place count the board does not pay. */
-  var words=['__TITLE__','Live Standings','__POOL__ Bonus Onyx Cash','Top __PLACES__ Win','__RANKED_BY__'];
+  var words=['__TITLE__','Live Standings','__POOL__ Onyx Cash Prizes','Top __PLACES__ Win','__RANKED_BY__'];
   var run='';
   for(var k=0;k<2;k++){
     run+='<span>';

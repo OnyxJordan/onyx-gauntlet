@@ -650,7 +650,7 @@ def mask(u):
 
 
 def updated_line(when, final=False):
-    lead = "Final Standings as of" if final else "Updated as of"
+    lead = "Final Standings" if final else "Updated"
     clock = f"{when.hour % 12 or 12}:{when.minute:02d} {'AM' if when.hour < 12 else 'PM'}"
     return f"{lead} {clock} ET · {when.strftime('%B')} {when.day}, {when.year}"
 
@@ -849,8 +849,8 @@ def board_card(cfg, stats, up=""):
         <p class="bwhen">{round_line(cfg)}</p>
         <p class="bwhat">Ranked by {cfg.get('measure', '')}.</p>
         <div class="bnums">
-          <div><b>{sum(table):,}</b><i>Bonus Onyx Cash</i></div>
-          <div><b>{paid}</b><i>Winning Places</i></div>
+          <div><b>{sum(table):,}</b><i>Onyx Cash Prizes</i></div>
+          <div><b>{paid}</b><i>Winners</i></div>
           <div><b>{players}</b><i>Players</i></div>
         </div>
         {cta}
@@ -901,7 +901,7 @@ def write_home(built):
     # numbers on the cards, and saying "now" would overstate them.
     when = max((b["when"] for b in built), default=datetime.datetime.now(EASTERN))
     words = ["Onyx Leaderboards"] + [c.get("title", c["slug"]) for c in boards] \
-        + [f"{pool:,} Bonus Onyx Cash", "Live Standings"]
+        + [f"{pool:,} Onyx Cash Prizes", "Live Standings"]
 
     html = HOME_TEMPLATE.read_text()
     for placeholder, value in (("__NAV__", nav_html(None)),
