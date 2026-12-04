@@ -12,7 +12,7 @@
   "title": "Rips Rumble",
   "eyebrow": "Rips",
   "headline": ["Rips", "Rumble"],
-  "ranked_by": "Ranked By Packs Opened",
+  "ranked_by": "Ranked By Amount Staked On Packs",
 
   "_art_comment": "Rips rains cards instead of leaves, because the board is about ripping packs. 'rain' means they keep coming without anyone touching the page; the pointer still sheds a trail on top of that. The cards are plain trading cards drawn by the raster engine, not any publisher's artwork or trade dress.",
   "art": {
@@ -27,7 +27,7 @@
 
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
   "absent": "Players appear after their first Rips pack",
-  "measure": "total spent opening Rips packs",
+  "measure": "total amount staked on Rips packs",
   "_terms_comment": "No qualifier: unlike the Gauntlet this counts every pack purchase, sweeps or not, which is what 'stake are total purchases of packs' means.",
   "qualifier": "",
   "tiebreak": "packs",
