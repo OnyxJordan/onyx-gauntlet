@@ -62,5 +62,5 @@
   "excluded": [],
 
   "_final_comment": "Set true for the closing update. Changes the hero line to 'Final Standings as of'.",
-  "final": false
+  "final": true
 }
