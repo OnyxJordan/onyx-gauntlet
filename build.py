@@ -112,6 +112,49 @@ def nav_html(current=None):
     return "\n      ".join(out)
 
 
+def stake_sum(cfg):
+    """What goes inside SUM() for the ranked value.
+
+    Normally the stake column itself. On a boost day, that column doubled for
+    the rows falling inside one calendar day, Eastern, so a 2X day keeps
+    counting double for the rest of the round rather than only while the day
+    is live. The day is a fixed date and goes in as a literal in every flavor:
+    it is not the round window and never comes from the request.
+
+    A board with no boost_date renders exactly the plain column it rendered
+    before this existed, so leaving the boost out changes nothing."""
+    col = cfg["stake_col"]
+    day = cfg.get("boost_date")
+    if not day:
+        return col
+    datetime.date.fromisoformat(day)          # refuse a malformed date here
+    mult = int(cfg.get("boost_multiplier", 2))
+    if mult < 1:
+        raise SystemExit(f"{cfg['slug']}: boost_multiplier must be 1 or more")
+    when = cfg["time_col"]
+    return (f"CASE WHEN {when} >= '{day}'::date::timestamp AT TIME ZONE 'America/New_York'\n"
+            f"                 AND {when} <  ('{day}'::date + 1)::timestamp AT TIME ZONE 'America/New_York'\n"
+            f"                THEN {col} * {mult} ELSE {col} END")
+
+
+
+def boost_lines(cfg):
+    """The hero line and the terms sentence for a boost day, or two empty
+    strings. Both come from the same board fields the query does, so the page
+    cannot advertise a multiplier the ranking is not applying, or stay silent
+    about one it is."""
+    day = cfg.get("boost_date")
+    if not day:
+        return "", ""
+    when = datetime.date.fromisoformat(day)
+    mult = int(cfg.get("boost_multiplier", 2))
+    # "2X", not "2x": the rest of the hero is uppercase mono.
+    label = f"{mult}X"
+    pretty = f"{when:%A %B} {when.day}"
+    return (f'<p class="boost">{label} on all stake placed {pretty}</p>',
+            f" Stake placed on {pretty} counts {label} toward the ranking.")
+
+
 def board_state(cfg):
     """Movement state, one file per board. They must not share: the Rumble's
     ranks have nothing to do with the Gauntlet's."""
@@ -180,6 +223,7 @@ def standings_sql(cfg, flavor="psycopg", sql_path=None):
                  if cfg.get("exclude_affiliates", True) else "")
     # int() is the guard: cap reaches the query as a literal, not a bind param.
     sql = (sql.replace("  /*AFFILIATE_FILTER*/", affiliate)
+              .replace("/*STAKE*/", stake_sum(cfg))
               .replace("/*ROW_LIMIT*/", f"LIMIT {int(cfg.get('cap', 1000))}"))
     if flavor == "psycopg":
         return (sql.replace("%", "%%")
@@ -764,6 +808,8 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                ("__H1A__", head[0]),
                                ("__H1B__", head[-1]),
                                ("__RANKED_BY__", cfg.get("ranked_by", "Live Standings")),
+                               ("__BOOST__", boost_lines(cfg)[0]),
+                               ("__BOOST_TERM__", boost_lines(cfg)[1]),
                                ("__MEASURE__", cfg.get("measure", "")),
                                ("__SWEEPS__", f" {qualifier}" if qualifier else ""),
                                ("__UNIT__", cfg.get("tiebreak", "rounds")),

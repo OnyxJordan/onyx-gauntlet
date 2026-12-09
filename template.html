@@ -180,6 +180,11 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
       </span></h1>
     <p class="hero-sub">__RANKED_BY__</p>
+    <!-- Empty on an ordinary round. A boost changes how places are
+         decided, and the table shows rank but never the staked total,
+         so without this line a player who jumps twenty places has no
+         way to work out why. -->
+    __BOOST__
   </div>
   <div class="wrap">
     <div class="stats">
@@ -233,7 +238,7 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
       <h2>Tournament Terms</h2>
       <ul>
         <li>The __TITLE__ runs __ROUND__, inclusive, Eastern time.</li>
-        <li>Players are ranked by __MEASURE__ during that window.__SWEEPS__
+        <li>Players are ranked by __MEASURE__ during that window.__BOOST_TERM____SWEEPS__
             Where two players are level, the one with more __UNIT__ ranks higher.</li>
         <li>The top __PLACES__ places share __POOL__ in Onyx Cash prizes, awarded as
             shown in the Prize column.</li>

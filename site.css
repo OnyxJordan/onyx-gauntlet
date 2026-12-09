@@ -142,6 +142,13 @@ a{color:inherit;text-decoration:none}
 .stamp{margin:0 0 14px;font:500 11px var(--ox-mono);letter-spacing:.08em;
   text-transform:uppercase;color:var(--ox-mut)}
 
+/* A boost day. Green, because it is the same promise as a prize: something
+   extra you are getting. Loud enough to be read before the standings, not so
+   loud it competes with the title. */
+.boost{margin:0;display:inline-block;border:1px solid var(--ox-green);
+  color:var(--ox-mint);font:600 clamp(10px,1.1vw,12px)/1 var(--ox-mono);
+  letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+
 /* stat strip */
 .stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   border-top:1px solid var(--ox-stroke);border-bottom:1px solid var(--ox-stroke)}

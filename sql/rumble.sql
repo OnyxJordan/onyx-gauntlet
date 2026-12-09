@@ -34,7 +34,7 @@ SELECT
   COALESCE(u."userId", '')                                  AS user_id,
   COALESCE(u."username", u."name", u."userId", '(unknown)') AS username,
   COUNT(*)                                                  AS rounds,
-  ROUND(SUM(rwt."amountCents")::numeric / 100.0, 2)         AS handle
+  ROUND(SUM(/*STAKE*/)::numeric / 100.0, 2)         AS handle
 FROM "RipsWalletTransaction" rwt
 JOIN "User" u ON u.id = rwt."userId"
 LEFT JOIN internal_users iu ON iu.id = rwt."userId"

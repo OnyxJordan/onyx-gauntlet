@@ -20,7 +20,11 @@ SELECT
   COALESCE(u."userId", '')                                  AS user_id,
   COALESCE(u."username", u."name", u."userId", '(unknown)') AS username,
   COUNT(*)                                                  AS rounds,
-  ROUND(SUM(tpb."stakeCents")::numeric / 100.0, 2)          AS handle
+  -- The ranked value. build.py fills the marker below from the board
+  -- file: the stake column on an ordinary day, that column weighted
+  -- on a boost day, so the query and what the page says about the
+  -- ranking come from one place and cannot disagree.
+  ROUND(SUM(/*STAKE*/)::numeric / 100.0, 2)                 AS handle
 FROM "ThirdPartyBet" tpb
 JOIN "Balance" bal ON bal.id = tpb."balanceId" AND bal.type = 'SWEEP'
 JOIN "User" u ON u.id = tpb."userId"

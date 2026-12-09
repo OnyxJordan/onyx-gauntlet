@@ -55,6 +55,8 @@
 
   "_affiliate_comment": "Affiliates are in, as on the Gauntlet since 2026-11-20. The Rips query has no affiliate clause at all.",
   "_alias_comment": "The table alias this board's query uses for the rows being counted. Only read when exclude_affiliates is true, to aim the Promotion sub-select at the right column.",
+  "stake_col": "rwt.\"amountCents\"",
+  "time_col": "rwt.\"createdAt\"",
   "user_alias": "rwt",
   "exclude_affiliates": false,
 
