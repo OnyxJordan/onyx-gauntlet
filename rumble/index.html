@@ -182,6 +182,11 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
                 data-ox-calm=".45" data-ox-cell="6" data-ox-lens="0" aria-hidden="true"></canvas>
       </span></h1>
     <p class="hero-sub">Ranked By Amount Staked On Packs</p>
+    <!-- Empty on an ordinary round. A boost changes how places are
+         decided, and the table shows rank but never the staked total,
+         so without this line a player who jumps twenty places has no
+         way to work out why. -->
+    
   </div>
   <div class="wrap">
     <div class="stats">
