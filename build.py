@@ -176,6 +176,25 @@ def banner_html(cfg, up):
     return "\n      ".join(out)
 
 
+def home_banner_html(boards):
+    """The same creatives on the front door, every board's in menu order.
+
+    The homepage is where someone lands, so a promo that only exists on a board
+    page is a promo most people never see. Each one is wrapped in a link to the
+    board it belongs to, because a banner that reads as an ad and does nothing
+    when tapped is worse than no banner: a board with no page yet (the round
+    has not opened) is left as a plain image rather than linked to a 404."""
+    out = []
+    for cfg in boards:
+        folder = Path(cfg["out"]).parent
+        live = board_out(cfg).exists()
+        for img in banner_html(cfg, "").split("\n      "):
+            if not img:
+                continue
+            out.append(f'<a href="{folder}/">{img}</a>' if live else img)
+    return "\n      ".join(out)
+
+
 def board_state(cfg):
     """Movement state, one file per board. They must not share: the Rumble's
     ranks have nothing to do with the Gauntlet's."""
@@ -979,6 +998,7 @@ def write_home(built):
 
     html = HOME_TEMPLATE.read_text()
     for placeholder, value in (("__NAV__", nav_html(None)),
+                               ("__BANNERS__", home_banner_html(boards)),
                                ("__CARDS__", cards),
                                ("__POOL__", f"{pool:,}"),
                                ("__COUNT__", count),
