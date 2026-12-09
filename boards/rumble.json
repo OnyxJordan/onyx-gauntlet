@@ -25,6 +25,9 @@
     "row": [["cardBall", "purple"], ["cardSport", "lilac"], ["mark", "purple"], ["cardSport", "blue"], ["cardBall", "lilac"]]
   },
 
+  "banners": [
+    {"src": "art/rumble-dec9.png", "alt": "Rips Rumble, December 9 to 15, 5,000 in total prizes"}
+  ],
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
   "absent": "Players appear after their first Rips pack",
   "measure": "total amount staked on Rips packs",

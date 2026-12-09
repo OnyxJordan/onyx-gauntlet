@@ -35,6 +35,7 @@ Run:
 import argparse
 import datetime
 import hashlib
+import html
 import json
 import os
 import re
@@ -153,6 +154,26 @@ def boost_lines(cfg):
     pretty = f"{when:%A %B} {when.day}"
     return (f'<p class="boost">{label} on all stake placed {pretty}</p>',
             f" Stake placed on {pretty} counts {label} toward the ranking.")
+
+
+
+def banner_html(cfg, up):
+    """The promo creatives for this board, in board-file order.
+
+    Paths are stored relative to the site root and made relative to the page
+    here, because a board page sits one directory down. Decorative in the sense
+    that the standings do not depend on them, but each carries real alt text:
+    the prize and the dates are in the picture and nowhere else on the row."""
+    out = []
+    for b in cfg.get("banners", []):
+        src, alt = b.get("src"), b.get("alt", "")
+        if not src:
+            continue
+        if not (ROOT / src).exists():
+            raise SystemExit(f"{cfg['slug']}: banner {src} is not in the repo")
+        out.append(f'<img class="promo" src="{up}{src}" alt="{html.escape(alt)}" '
+                   f'width="645" height="268" loading="lazy">')
+    return "\n      ".join(out)
 
 
 def board_state(cfg):
@@ -808,6 +829,7 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                ("__H1A__", head[0]),
                                ("__H1B__", head[-1]),
                                ("__RANKED_BY__", cfg.get("ranked_by", "Live Standings")),
+                               ("__BANNERS__", banner_html(cfg, here(cfg))),
                                ("__BOOST__", boost_lines(cfg)[0]),
                                ("__BOOST_TERM__", boost_lines(cfg)[1]),
                                ("__MEASURE__", cfg.get("measure", "")),

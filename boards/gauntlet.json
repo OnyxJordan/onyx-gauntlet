@@ -24,6 +24,11 @@
     "row": [["mark", "purple"], ["mark", "lilac"], ["mark", "blue"], ["mark", "lilac"], ["mark", "purple"]]
   },
 
+  "_banners_comment": "Promo creatives shown above the table, in order. Paths are relative to the site root; build.py makes them relative to the page. 645x268, and the slot holds that aspect whatever the file is, so a creative at another size letterboxes rather than breaking the layout. Drop a banner by removing its entry.",
+  "banners": [
+    {"src": "art/gauntlet-2x-dec9.png", "alt": "2X points on all stake placed today, Wednesday December 9"},
+    {"src": "art/gauntlet-dec9.png", "alt": "Mini Games Gauntlet, December 9 to 15, 10,000 in total prizes"}
+  ],
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
   "absent": "Players appear after their first Gauntlet round",
   "measure": "total amount staked on Onyx Mini Games",
