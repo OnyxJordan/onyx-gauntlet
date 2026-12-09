@@ -627,6 +627,12 @@ def save_previous(names, when, data_as_of, state, path):
     while len(history) > 2 and parse_snapshot(history[0]["as_of"]) < keep:
         history.pop(0)
 
+    # The state file's own comment says to delete it to reset every arrow to
+    # New, and that is how a new round starts. Deleting the LAST one also takes
+    # the directory with it, because git does not track empty directories, and
+    # then this write fails and the board does not publish at all. Resetting
+    # movement must never be able to take a board down, so make the directory.
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
         "_comment": f"Movement state for the Move column, which reports "
                     f"movement over {MOVE_WINDOW_HOURS} hours. Each history "
