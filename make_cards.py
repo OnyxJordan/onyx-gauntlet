@@ -21,6 +21,7 @@ Chromium already on disk; it is a developer tool and nothing in the publish
 workflow calls it, because the cards change about twice a year.
 """
 import argparse
+import json
 import pathlib
 import shutil
 import subprocess
@@ -98,11 +99,28 @@ def og_svg():
 </svg>"""
 
 
-def icon_svg():
+# The icon is drawn once at 512 and scaled, so every size is the same artwork
+# and a phone never gets a differently-proportioned mark at a different size.
+#
+# The mark sits inside the maskable safe zone as drawn, which is why the same
+# file can be offered as both "any" and "maskable": Android masks a maskable
+# icon down to, at worst, a circle of 80% of the icon's width, and the mark's
+# half-diagonal here is 178px against that circle's 205px radius. Moving the
+# mark or scaling it up past about 2.5 would break that, and the corners of
+# the mark would start being shaved off on some Android launchers.
+ICONS = (("icon", 512),             # manifest "any" + maskable, favicon
+         ("icon-192", 192),         # manifest, the size Android actually uses
+         ("apple-touch-icon", 180))  # what iOS keeps on the home screen
+
+
+def icon_svg(size=512):
     s = skin()
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="{s['bg']}"/>
-  <g transform="translate(146,104) scale(2.2)"><path d="{MARK}" fill="{s['mark']}"/></g>
+    k = size / 512
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
+  <rect width="{size}" height="{size}" fill="{s['bg']}"/>
+  <g transform="scale({k})">
+    <g transform="translate(146,104) scale(2.2)"><path d="{MARK}" fill="{s['mark']}"/></g>
+  </g>
 </svg>"""
 
 
@@ -112,14 +130,17 @@ def render(out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp())
     (work / "og.svg").write_text(og_svg())
-    (work / "icon.svg").write_text(icon_svg())
+    for name, size in ICONS:
+        (work / f"{name}.svg").write_text(icon_svg(size))
+    shots = json.dumps([["og", 1200, 630]]
+                       + [[name, size, size] for name, size in ICONS])
     script = work / "shot.js"
     script.write_text("""
 const { chromium } = require('playwright');
 (async () => {
   const [dir, out] = process.argv.slice(2);
   const b = await chromium.launch({ args: ['--no-sandbox'] });
-  for (const [name, w, h] of [['og', 1200, 630], ['icon', 512, 512]]) {
+  for (const [name, w, h] of SHOTS) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.goto('file://' + dir + '/' + name + '.svg', { waitUntil: 'networkidle' });
     await p.screenshot({ path: out + '/' + name + '.png', omitBackground: false });
@@ -127,11 +148,11 @@ const { chromium } = require('playwright');
   }
   await b.close();
 })();
-""")
+""".replace("SHOTS", shots))
     subprocess.run(["node", str(script), str(work), str(out_dir)],
                    check=True, cwd=ROOT)
     shutil.rmtree(work, ignore_errors=True)
-    return [out_dir / "og.png", out_dir / "icon.png"]
+    return [out_dir / "og.png"] + [out_dir / f"{n}.png" for n, _ in ICONS]
 
 
 def main():

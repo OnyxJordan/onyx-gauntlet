@@ -174,7 +174,12 @@ jobs:
             # latest.json likewise: the open pages poll it to find out that a
             # newer snapshot exists, so leaving it uncommitted would make that
             # check read the same timestamp forever and never offer a refresh.
-            git add -A index.html */index.html state latest.json
+            # The manifest, the service worker and the offline card are
+            # generated from the same build as the pages. They only change when
+            # the code or the season does, so on an ordinary hourly publish
+            # they are byte-identical and add nothing to the commit.
+            git add -A index.html */index.html state latest.json \
+                       manifest.webmanifest sw.js offline.html
             if git diff --cached --quiet; then
               echo "no change"
               exit 0

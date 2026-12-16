@@ -23,7 +23,35 @@
 <meta name="twitter:description" content="Live standings for the Onyx __TITLE__.">
 <meta name="twitter:image" content="__SITE__og.png">
 <link rel="icon" type="image/png" href="__SITE__icon.png">
-<link rel="apple-touch-icon" href="__SITE__icon.png">
+<!-- 180 square, which is the size iOS keeps. Handed the 512 it downscales it
+     itself, and the mark came out soft on the home screen. -->
+<link rel="apple-touch-icon" href="__SITE__apple-touch-icon.png">
+<!-- Saved to a home screen this opens in its own window with no address bar.
+     iOS decides that from these tags and not from the manifest. Relative, like
+     every other asset here, because these files are also served from a
+     directory inside the Onyx app. -->
+<link rel="manifest" href="__UP__manifest.webmanifest" data-ox-app>
+<meta name="apple-mobile-web-app-capable" content="yes" data-ox-app>
+<meta name="mobile-web-app-capable" content="yes" data-ox-app>
+<!-- The status bar sits over the page, which is why the header pads itself by
+     the top safe-area inset. Anything else puts a grey band above the art. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-ox-app>
+<meta name="apple-mobile-web-app-title" content="Onyx Boards" data-ox-app>
+<script>
+/* These same files are mirrored onto app.onyxodds.com, which is Onyx's own
+   production origin and has its own ideas about being an app. Making this page
+   installable is ours to do on our own host; doing it on theirs would plant a
+   second installable app at a URL inside their product, under our name. So
+   anywhere but here, the app layer takes itself back off: the tags above go,
+   and the service worker below never registers. Marked with data-ox-app so
+   this removes exactly what it put there and nothing else. */
+window.OXAPP = location.hostname === '__HOST__' || !location.hostname
+             || location.hostname === 'localhost';
+if (!window.OXAPP) {
+  var gone = document.querySelectorAll('[data-ox-app]');
+  for (var i = 0; i < gone.length; i++) gone[i].parentNode.removeChild(gone[i]);
+}
+</script>
 <!-- The legacy thumbnail hint. Several clients, Slack among them, look for
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
@@ -980,6 +1008,19 @@ document.addEventListener('keydown',function(e){
 
 render();
 fromHash();
+</script>
+<script>
+/* Android will not treat a site as installable without a worker that can
+   answer offline. Ours caches nothing but the hashed assets and an offline
+   card, and never a page: see sw.js. Only ever registered on this site's own
+   host, so the copy of this file inside the Onyx app installs nothing on
+   their origin. */
+if (window.OXAPP && 'serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('__UP__sw.js', {updateViaCache: 'none'})
+      ['catch'](function () {});
+  });
+}
 </script>
 <script src="__UP__onyx.js?v=__ASSETV__" defer></script>
 </body>

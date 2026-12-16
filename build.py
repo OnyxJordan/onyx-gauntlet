@@ -1013,6 +1013,21 @@ def art_row(shapes):
     )
 
 
+def leftover_check(html, what):
+    """Refuse to write a page that still has a placeholder in it.
+
+    The existing check runs the other way round: it catches a template that
+    has lost a placeholder the builder fills. It cannot catch the opposite,
+    a placeholder added to the template that the builder was never taught to
+    fill, which sails through and ships as literal __LIKE_THIS__ in a href.
+    Adding one and forgetting the other is a two-file edit, so this is the
+    half that was missing."""
+    left = sorted(set(re.findall(r"__[A-Z][A-Z0-9_]{2,}__", html)))
+    if left:
+        raise SystemExit(f"refusing to write: {what} still contains "
+                         f"{', '.join(left)} with nothing to put there")
+
+
 def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
     table = cfg["prize_table"]
     shown = names[: int(cfg.get("cap", 1000))]
@@ -1072,6 +1087,7 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # against latest.json, that it is the stale copy.
                                ("__ASSETV__", asset_version()),
                                ("__BUILD__", build_version()),
+                               ("__HOST__", site_host()),
                                ("__ASOF__", cfg.get("_data_as_of")
                                 or when.isoformat()),
                                ("__SITE__", SITE),
@@ -1093,6 +1109,8 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
         if placeholder not in html:
             raise SystemExit(f"template is missing {placeholder}")
         html = html.replace(placeholder, value)
+
+    leftover_check(html, TEMPLATE.name)
 
     if re.search(r"var ALL=.*?[\"']u[\"']:\s*[\"'][^\"'*]{3,}[\"']", html):
         raise SystemExit("refusing to write: an unmasked handle reached the page data")
@@ -1209,6 +1227,225 @@ def write_latest(built):
           f" (build {out['_build']})", file=sys.stderr)
 
 
+# --------------------------------------------------------------------------
+# installable app
+# --------------------------------------------------------------------------
+#
+# Saved to a phone's home screen this should open like an app: its own window,
+# no address bar, the Onyx mark on the springboard. That needs a manifest, the
+# Apple meta tags in the page head (iOS does not read the manifest for this),
+# icons at the sizes each platform actually uses, and, for Android to treat it
+# as installable at all, a service worker that can answer offline.
+#
+# The service worker here is deliberately the smallest one that satisfies that,
+# because a service worker is how this kind of site usually starts serving
+# yesterday's page forever. It never caches a page. Navigations always go to
+# the network, and the only thing it can serve in their place is a dedicated
+# offline card. What it does cache is the versioned assets, which carry a hash
+# of their own contents in the URL and therefore cannot go stale by
+# construction, plus the icons, in a cache named for the build that made them.
+
+
+def site_host():
+    """The host these pages call home, taken from SITE rather than typed again.
+
+    It matters because these same generated files are mirrored onto
+    app.onyxodds.com/leaderboards/, which is Onyx's production origin. The
+    installable-app layer below is ours to install on our own host and nobody
+    else's, and this is how a page tells which one it is standing on."""
+    return SITE.split("//", 1)[-1].split("/", 1)[0]
+
+
+def write_manifest():
+    boards = site_boards()
+    man = {
+        # Everything here is relative to the manifest's own URL. The same file
+        # is served from this site's root and from a directory inside the Onyx
+        # app, and a manifest whose scope does not contain the page that links
+        # it is thrown away, so an absolute path would work in one place and
+        # silently do nothing in the other.
+        "id": "./",
+        "name": "Onyx Odds Leaderboards",
+        # What fits under an icon on a home screen. Kept the same in every
+        # season: an icon that renames itself at Christmas looks like a
+        # different app, and people lose it.
+        "short_name": "Onyx Boards",
+        "description": "Live standings for the Onyx leaderboards.",
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "display_override": ["standalone", "minimal-ui"],
+        # Not locked to portrait: the table is worth turning the phone for.
+        "orientation": "any",
+        # Both match the page's own background, so the splash screen and the
+        # window chrome are the same black the site is. The season changes the
+        # accents, never this.
+        "background_color": "#0c0c0c",
+        "theme_color": "#0c0c0c",
+        "lang": "en-US",
+        "dir": "ltr",
+        "categories": ["sports", "entertainment"],
+        "icons": [
+            {"src": "./icon-192.png", "sizes": "192x192",
+             "type": "image/png", "purpose": "any"},
+            {"src": "./icon.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "any"},
+            # Same file again: the mark is drawn well inside the safe zone, so
+            # it survives being masked to a circle. See ICONS in make_cards.py.
+            {"src": "./icon.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "maskable"},
+        ],
+        # Long-press the installed icon and go straight to a board.
+        "shortcuts": [{"name": c.get("title", c["slug"]),
+                       "short_name": c.get("eyebrow") or c.get("title", c["slug"]),
+                       "url": "./" + c["slug"] + "/"}
+                      for c in boards],
+    }
+    (ROOT / "manifest.webmanifest").write_text(
+        json.dumps(man, indent=2) + "\n")
+    print(f"manifest: {len(man['shortcuts'])} shortcuts", file=sys.stderr)
+
+
+OFFLINE = """<!DOCTYPE html>
+<html lang="en"{theme}>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<title>Onyx Odds &mdash; offline</title>
+<style>
+/* Everything inline. This page is shown when the network is gone, so it
+   cannot depend on a stylesheet it would have to fetch. */
+html,body{{margin:0;height:100%;background:#0c0c0c;color:#d9c9c4;
+  font:400 16px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}}
+main{{min-height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:18px;padding:40px 24px;text-align:center;
+  box-sizing:border-box}}
+svg{{width:54px;height:auto;opacity:.9}}
+h1{{margin:0;font-size:19px;letter-spacing:.01em;color:#fcfcfc;font-weight:600}}
+p{{margin:0;max-width:30ch;font-size:14px;opacity:.72}}
+a{{display:inline-block;margin-top:6px;padding:11px 20px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);color:#fcfcfc;text-decoration:none;
+  font-size:14px;letter-spacing:.02em}}
+a:active{{background:rgba(255,255,255,.06)}}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 100 128" aria-hidden="true"><path fill="{mark}" d="{path}"/></svg>
+  <h1>No connection</h1>
+  <p>The standings need the network. This page will load as soon as you are
+     back on it.</p>
+  <a href="./">Try again</a>
+</main>
+</body>
+</html>
+"""
+
+# The Onyx mark, so the offline card is recognisably this site and not a
+# browser error page. Same path the cards are drawn from.
+MARK_PATH = ("m39.041 109.178 18.493 9.863-33.972 17.945L0 124.384v-84.11"
+             "l39.041-20.411zm21.918-81.37-18.493-9.863L76.438 0 100 12.603"
+             "v84.246L60.959 117.26z")
+
+
+def write_offline():
+    accent = "#ff3b4e" if THEME == "christmas" else "#b038f9"
+    (ROOT / "offline.html").write_text(OFFLINE.format(
+        theme=theme_attr(), mark=accent, path=MARK_PATH))
+
+
+SW = """/* Onyx leaderboards, service worker.
+
+   Build {build}. Regenerated by build.py; do not edit this file directly.
+
+   The one rule here: a page is never served from cache. Navigations go to the
+   network every time, and if the network is not there the offline card is
+   shown instead. This site had a long-running complaint about refreshes
+   handing back old pages, and a service worker is the usual way that becomes
+   permanent instead of a ten minute annoyance.
+
+   What is cached is the versioned assets. Their URLs carry a hash of their own
+   contents, so a changed file is a URL that has never been seen and an
+   unchanged one is a URL that can safely be answered from disk forever. The
+   cache is named for the build, so a deploy drops everything the last one
+   left, which is also what refreshes the icons when the season changes.
+
+   Nothing here is written as a path from the root. These files are also
+   mirrored into a directory of the Onyx app, and a worker that assumed it
+   lived at the root would look for its own files in the wrong place. Its own
+   registration scope is where it is, so everything is resolved from that. */
+var CACHE = 'onyx-boards-{build}';
+var BASE = self.registration.scope;
+var OFFLINE = new URL('offline.html', BASE).href;
+var PRECACHE = [OFFLINE, new URL('icon-192.png', BASE).href];
+
+self.addEventListener('install', function (e) {{
+  e.waitUntil(caches.open(CACHE).then(function (c) {{
+    return c.addAll(PRECACHE);
+  }}).then(function () {{ return self.skipWaiting(); }}));
+}});
+
+self.addEventListener('activate', function (e) {{
+  e.waitUntil(caches.keys().then(function (keys) {{
+    return Promise.all(keys.map(function (k) {{
+      return k === CACHE ? null : caches.delete(k);
+    }}));
+  }}).then(function () {{ return self.clients.claim(); }}));
+}});
+
+self.addEventListener('fetch', function (e) {{
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  /* Pages: network, always. The offline card only ever stands in for a
+     request that failed outright. */
+  if (req.mode === 'navigate') {{
+    e.respondWith(fetch(req)['catch'](function () {{
+      return caches.match(OFFLINE);
+    }}));
+    return;
+  }}
+
+  /* latest.json is how an open page learns it is out of date. Answering it
+     from a cache would defeat the only thing it is for. */
+  if (url.pathname.indexOf('latest.json') !== -1) return;
+
+  /* Immutable by construction, or an icon this build owns. */
+  var keep = url.searchParams.has('v') || /\\.(png|ico|webmanifest)$/.test(url.pathname);
+  if (!keep) return;
+
+  e.respondWith(caches.match(req).then(function (hit) {{
+    if (hit) return hit;
+    return fetch(req).then(function (res) {{
+      if (res && res.status === 200 && res.type === 'basic') {{
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) {{ c.put(req, copy); }});
+      }}
+      return res;
+    }});
+  }}));
+}});
+"""
+
+
+def write_sw():
+    (ROOT / "sw.js").write_text(SW.format(build=build_version()))
+
+
+def write_app_files():
+    """The three generated files that make this installable. Written on every
+    build so a change of season reaches them without anybody remembering to,
+    and byte-identical between builds that did not change the code, so they do
+    not churn the repo on an hourly publish."""
+    write_manifest()
+    write_offline()
+    write_sw()
+
+
 def write_home(built):
     """The front door. Lists every board on disk, filled in from whichever of
     them built this run, and never fails the publish: a homepage that cannot be
@@ -1235,6 +1472,7 @@ def write_home(built):
                                ("__UPDATED__", updated_line(when)),
                                ("__SITE__", SITE),
                                ("__ASSETV__", asset_version()),
+                               ("__HOST__", site_host()),
                                ("__THEME__", theme_attr()),
                                # The hero's own art, from HOME_ART rather than
                                # a board file: the front door belongs to no
@@ -1252,6 +1490,7 @@ def write_home(built):
         if placeholder not in html:
             raise SystemExit(f"home.html is missing {placeholder}")
         html = html.replace(placeholder, value)
+    leftover_check(html, HOME_TEMPLATE.name)
     HOME_OUT.write_text(html)
     print(f"home: wrote {HOME_OUT}: {len(boards)} boards, {pool:,} in total prizes",
           file=sys.stderr)
@@ -1371,6 +1610,12 @@ def main(argv=None):
             write_latest(built)
         except Exception as why:
             print(f"latest: NOT written: {why}", file=sys.stderr)
+        try:
+            write_app_files()
+        except Exception as why:
+            # Its own guard, like the two around it: a manifest that cannot be
+            # written must not take the boards down with it.
+            print(f"app files: NOT written: {why}", file=sys.stderr)
         if HOME_TEMPLATE.exists():
             try:
                 write_home(built)
