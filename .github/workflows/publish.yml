@@ -171,7 +171,10 @@ jobs:
             # The state files must be committed too, not just the pages: they
             # carry the ranks the next run diffs against. Without them every run
             # starts blank and the Move column reads New forever.
-            git add -A index.html */index.html state
+            # latest.json likewise: the open pages poll it to find out that a
+            # newer snapshot exists, so leaving it uncommitted would make that
+            # check read the same timestamp forever and never offer a refresh.
+            git add -A index.html */index.html state latest.json
             if git diff --cached --quiet; then
               echo "no change"
               exit 0

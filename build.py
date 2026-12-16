@@ -1135,6 +1135,22 @@ def placeholder_board(cfg):
     return True
 
 
+def write_latest(built):
+    """A few bytes at the site root saying when each board's numbers were
+    gathered.
+
+    A board page is static, so somebody who leaves it open through an hourly
+    refresh is reading a table that has already been replaced and has no way
+    to know. The pages poll this and offer a reload when their own stamp is
+    behind it. It is written separately from the homepage because a homepage
+    that cannot be built must not take this with it."""
+    out = {b["cfg"]["slug"]: (b["cfg"].get("_data_as_of")
+                              or b["when"].isoformat())
+           for b in built}
+    (ROOT / "latest.json").write_text(json.dumps(out, sort_keys=True) + "\n")
+    print(f"latest: {', '.join(sorted(out))}", file=sys.stderr)
+
+
 def write_home(built):
     """The front door. Lists every board on disk, filled in from whichever of
     them built this run, and never fails the publish: a homepage that cannot be
@@ -1287,14 +1303,20 @@ def main(argv=None):
     if not built:
         raise SystemExit("no board could be built; leaving every page as it stands.")
 
-    if args.out is None and HOME_TEMPLATE.exists():
-        # The homepage is a signpost. If it cannot be written, the boards it
-        # points at are still correct and still published, so this must not be
-        # what takes the site down.
+    if args.out is None:
+        # Both of these are conveniences built on top of boards that have
+        # already been written, so neither may take the site down: a signpost
+        # that cannot be drawn and a freshness file that cannot be written are
+        # both better than a publish that fails.
         try:
-            write_home(built)
+            write_latest(built)
         except Exception as why:
-            print(f"home: NOT rewritten: {why}", file=sys.stderr)
+            print(f"latest: NOT written: {why}", file=sys.stderr)
+        if HOME_TEMPLATE.exists():
+            try:
+                write_home(built)
+            except Exception as why:
+                print(f"home: NOT rewritten: {why}", file=sys.stderr)
 
     if failed:
         # Loud, but not a failed run: the boards that did build are published
