@@ -56,7 +56,7 @@ if (!window.OXAPP) {
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
-<link rel="stylesheet" href="../site.css?v=f4a896133c">
+<link rel="stylesheet" href="../site.css?v=dbd2606b41">
 <style>
 /* Leaderboard page only. Everything shared with the homepage is in
    site.css, linked above. */
@@ -95,7 +95,7 @@ td{padding:13px 16px;vertical-align:middle}
 .rk{font:900 20px/1 var(--ox-raster);color:var(--ox-200);min-width:30px;display:inline-block}
 tr.t1 .rk,tr.t2 .rk,tr.t3 .rk{color:var(--ox-purple);font-size:24px}
 .who{font:500 13px var(--ox-mono);letter-spacing:.06em;color:var(--ox-white)}
-/* Prizes are green because money is green everywhere else in Onyx: the wallet
+/* Prizes are green because that is the colour Onyx pays in everywhere else: the wallet
    chip, the balance, the cash tiles. Purple is the brand and the ranking, green
    is what you win. First place is filled, the rest outlined. */
 .pz{display:inline-block;border:1px solid var(--ox-green);color:var(--ox-mint);
@@ -218,7 +218,7 @@ tr.flash td{animation:flashrow 1.8s ease-out}
 
 /* prize tier dividers inside the table. A hundred paid places is unreadable
    as one run of numbers: these say where each prize step begins, and the cut
-   line says where the money stops, which is the one boundary every player is
+   line says where the prizes stop, which is the one boundary every player is
    actually looking for. */
 tr.band td{padding:0}
 tr.band i{display:flex;align-items:center;gap:10px;padding:9px 14px 7px;
@@ -395,7 +395,7 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
 
     <div class="chips">
       <button type="button" class="chip" id="paidOnly" aria-pressed="false">
-        In the money</button>
+        In the prizes</button>
       <button type="button" class="chip" id="toTop" hidden>Back to rank 1</button>
     </div>
     <div class="showing" id="show"></div>
@@ -505,7 +505,7 @@ var SLUG='rumble';
    build rendered it. Both are compared against latest.json so a page served
    from a browser cache can notice that it is the old one. */
 var ASOF='2026-12-16T20:02:57.421000+00:00';
-var BUILD='7cf814ee63';
+var BUILD='87e885a228';
 
 var fil=ALL.slice(),sk='r',sd=1,pg=1,ps=25;
 /* Search by real username, without the page holding any real username.
@@ -594,8 +594,8 @@ function render(){
      :ALL.slice();
   /* Narrowing to the places that pay. Applied after the search so the two
      combine rather than fight: a handle that is on the board but out of the
-     money still disappears when the filter is on, which is the honest
-     answer to "show me the money and show me this player". */
+     prizes still disappears when the filter is on, which is the honest
+     answer to "show me the paying places and show me this player". */
   if(PAID)fil=fil.filter(function(r){return r.p>0});
   fil.sort(function(a,b){
     if(sk==='u')return a.u.localeCompare(b.u)*sd;
@@ -826,7 +826,7 @@ var PAID=false;
 (function(){
   var b=document.getElementById('paidOnly');
   if(!b)return;
-  /* No money on the board means no filter: on a board whose round has not
+  /* Nothing paying on the board means no filter: on a board whose round has not
      opened, a button that hides every row is just a broken button. */
   if(!ALL.some(function(r){return r.p>0})){b.hidden=true;return}
   b.addEventListener('click',function(){
@@ -1037,6 +1037,6 @@ if (window.OXAPP && 'serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../onyx.js?v=f4a896133c" defer></script>
+<script src="../onyx.js?v=dbd2606b41" defer></script>
 </body>
 </html>
