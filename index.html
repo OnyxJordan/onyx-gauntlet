@@ -27,6 +27,23 @@
 <!-- The legacy thumbnail hint. Several clients, Slack among them, look for
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
+<link rel="apple-touch-icon" href="https://onyxjordan.github.io/onyx-gauntlet/apple-touch-icon.png">
+<!-- Saved to a home screen this opens in its own window with no address bar.
+     iOS decides that from these tags and not from the manifest. See the note
+     in template.html for why they can remove themselves. -->
+<link rel="manifest" href="manifest.webmanifest" data-ox-app>
+<meta name="apple-mobile-web-app-capable" content="yes" data-ox-app>
+<meta name="mobile-web-app-capable" content="yes" data-ox-app>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-ox-app>
+<meta name="apple-mobile-web-app-title" content="Onyx Boards" data-ox-app>
+<script>
+window.OXAPP = location.hostname === 'onyxjordan.github.io' || !location.hostname
+             || location.hostname === 'localhost';
+if (!window.OXAPP) {
+  var gone = document.querySelectorAll('[data-ox-app]');
+  for (var i = 0; i < gone.length; i++) gone[i].parentNode.removeChild(gone[i]);
+}
+</script>
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
 <link rel="stylesheet" href="site.css?v=f4a896133c">
 <style>
@@ -216,6 +233,14 @@ div.bcard .btn{color:var(--ox-600);cursor:default}
   }
   el.innerHTML=run;
 })();
+</script>
+<script>
+if (window.OXAPP && 'serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'})
+      ['catch'](function () {});
+  });
+}
 </script>
 <script src="onyx.js?v=f4a896133c" defer></script>
 </body>
