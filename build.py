@@ -602,6 +602,49 @@ def from_retool(cfg, timeout=600):
 # render
 # --------------------------------------------------------------------------
 
+# GitHub Pages serves every file here with max-age=600 and there is no way to
+# change that header. For ten minutes after a publish a browser is entitled to
+# hand back whatever it already had, and it decides that per file: the page,
+# the stylesheet and the script each expire on their own clock. So a reader
+# could get today's markup wearing last week's stylesheet, which looks exactly
+# like a feature that was shipped and then came back wrong.
+#
+# Stamping the asset URLs with the hash of their own contents ends that. A page
+# asks for site.css?v=<hash of this site.css>, so markup can only ever pair
+# with the assets it was built against: a changed stylesheet is a URL the
+# browser has never seen and must fetch, and an unchanged one keeps its cache.
+ASSET_FILES = ("site.css", "onyx.js")
+
+# What counts as "this build" for the staleness check: the code that makes a
+# page, not the numbers on it. Data freshness is latest.json's per-board stamp.
+CODE_FILES = ("template.html", "home.html", "site.css", "onyx.js", "build.py")
+
+_VERSIONS = {}
+
+
+def _version(names):
+    key = tuple(names)
+    if key not in _VERSIONS:
+        h = hashlib.sha256()
+        for n in names:
+            p = ROOT / n
+            h.update(n.encode("utf-8"))
+            h.update(p.read_bytes() if p.exists() else b"")
+        _VERSIONS[key] = h.hexdigest()[:10]
+    return _VERSIONS[key]
+
+
+def asset_version():
+    """Cache key for the shared stylesheet and script."""
+    return _version(ASSET_FILES)
+
+
+def build_version():
+    """Identifies the code a page was rendered from, so a page left open
+    through a deploy can tell it is running the old one."""
+    return _version(CODE_FILES)
+
+
 def player_key(u):
     """Stable, non-reversible id for one player, so previous ranks can be
     carried between runs without committing real usernames to a public repo.
@@ -1023,6 +1066,14 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # Board pages sit one directory down, so
                                # the shared assets are reached relatively.
                                ("__UP__", here(cfg)),
+                               # Cache identity. __ASSETV__ pins the stylesheet
+                               # and script this markup was built against;
+                               # __ASOF__ and __BUILD__ let the page work out,
+                               # against latest.json, that it is the stale copy.
+                               ("__ASSETV__", asset_version()),
+                               ("__BUILD__", build_version()),
+                               ("__ASOF__", cfg.get("_data_as_of")
+                                or when.isoformat()),
                                ("__SITE__", SITE),
                                ("__THEME__", theme_attr()),
                                ("__OGURL__", SITE + f"{Path(cfg['out']).parent}/"),
@@ -1147,8 +1198,15 @@ def write_latest(built):
     out = {b["cfg"]["slug"]: (b["cfg"].get("_data_as_of")
                               or b["when"].isoformat())
            for b in built}
+    # Numbers are not the only thing that goes out of date. A page sitting open
+    # through a deploy, or served from a browser cache afterwards, is running
+    # the old code with no way to know; this is what it compares itself
+    # against. Kept beside the board keys rather than nested under them so a
+    # page built before this existed still reads the stamps it knows.
+    out["_build"] = build_version()
     (ROOT / "latest.json").write_text(json.dumps(out, sort_keys=True) + "\n")
-    print(f"latest: {', '.join(sorted(out))}", file=sys.stderr)
+    print(f"latest: {', '.join(sorted(k for k in out if k != '_build'))}"
+          f" (build {out['_build']})", file=sys.stderr)
 
 
 def write_home(built):
@@ -1176,6 +1234,7 @@ def write_home(built):
                                ("__COUNT__", count),
                                ("__UPDATED__", updated_line(when)),
                                ("__SITE__", SITE),
+                               ("__ASSETV__", asset_version()),
                                ("__THEME__", theme_attr()),
                                # The hero's own art, from HOME_ART rather than
                                # a board file: the front door belongs to no

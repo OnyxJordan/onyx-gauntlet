@@ -28,7 +28,7 @@
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="__SITE__og.png">
-<link rel="stylesheet" href="__UP__site.css">
+<link rel="stylesheet" href="__UP__site.css?v=__ASSETV__">
 <style>
 /* Leaderboard page only. Everything shared with the homepage is in
    site.css, linked above. */
@@ -458,6 +458,12 @@ var ABSENT='__ABSENT__';
 var CLOCK=__CLOCK__;
 var SLUG='__SLUG__';
 
+/* What this copy of the page is: when its numbers were gathered, and which
+   build rendered it. Both are compared against latest.json so a page served
+   from a browser cache can notice that it is the old one. */
+var ASOF='__ASOF__';
+var BUILD='__BUILD__';
+
 var fil=ALL.slice(),sk='r',sd=1,pg=1,ps=25;
 /* Search by real username, without the page holding any real username.
    Rows carry a digest of the handle; we hash what is typed the same way and
@@ -796,7 +802,10 @@ var PAID=false;
    The first visit is not blank: the Move column already says where this
    player was a day ago, so that becomes the first point. */
 var HKEY='onyx-hist:'+SLUG;
-function history(){
+/* Not called history(). A function declared at this level with that name
+   replaces window.history, and the first thing that wanted the real one, the
+   cache-busting refresh below, silently found nothing there. */
+function rankHistory(){
   try{
     var h=JSON.parse(localStorage.getItem(HKEY)||'[]');
     if(!h.length)return [];
@@ -808,7 +817,7 @@ function history(){
 }
 function noteRank(row){
   if(!row)return [];
-  var h=history(),now=Date.now();
+  var h=rankHistory(),now=Date.now();
   if(!h.length&&typeof row.d==='number')h.push([now-864e5,row.r+row.d]);
   var last=h[h.length-1];
   /* One point an hour is plenty for a line this size, and it keeps the stored
@@ -872,26 +881,48 @@ function ordinalOf(n){
 (function(){
   var t=document.getElementById('toast');
   if(!t||!SLUG)return;
-  var mine=null,off=false;
+  var say=t.getElementsByTagName('span')[0],off=false;
   document.getElementById('toastX').addEventListener('click',function(){
     off=true;t.hidden=true;
   });
+  /* A plain reload asks for the same URL, and GitHub Pages sends everything
+     here with a ten minute max-age, so the browser is within its rights to
+     answer with the very copy that is out of date: you refresh and nothing
+     changes. Asking for a URL it has never seen is the only thing it cannot
+     answer from cache. The query is dropped again below once the new page is
+     up, so nothing anybody copies out of the address bar carries it. */
   document.getElementById('toastGo').addEventListener('click',function(){
-    location.reload();
+    location.replace(location.pathname+'?v='+Date.now()+location.hash);
   });
   function look(){
     if(off||document.hidden)return;
     fetch('__UP__latest.json?t='+Date.now(),{cache:'no-store'})
       .then(function(r){return r.ok?r.json():null})
       .then(function(j){
-        if(!j||!j[SLUG])return;
-        if(mine===null){mine=j[SLUG];return}
-        if(j[SLUG]!==mine)t.hidden=false;
+        if(!j)return;
+        /* Measured against what this page actually is, not against the first
+           answer we happened to get. Seeding from the first poll made a stale
+           page agree with the live one and sit there quietly, which is the
+           one case the whole check exists for. */
+        var data=!!(j[SLUG]&&ASOF&&j[SLUG]!==ASOF);
+        var code=!!(j._build&&BUILD&&j._build!==BUILD);
+        if(!data&&!code)return;
+        if(say)say.textContent=data?'New standings published'
+                                    :'A newer version of this page is out';
+        t.hidden=false;
       })['catch'](function(){});
   }
   look();
   setInterval(look,120000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)look()});
+  /* Tidy the address bar after a cache-busting refresh landed, so the link
+     somebody copies or bookmarks is the clean one. Only our own parameter is
+     removed, and only if it is the whole query. */
+  if(/^\?v=\d+$/.test(location.search)&&window.history
+     &&window.history.replaceState){
+    try{window.history.replaceState(null,'',location.pathname+location.hash)}
+    catch(e){}
+  }
 })();
 
 /* --------------------------------------------------------- jump to rank */
@@ -950,6 +981,6 @@ document.addEventListener('keydown',function(e){
 render();
 fromHash();
 </script>
-<script src="__UP__onyx.js" defer></script>
+<script src="__UP__onyx.js?v=__ASSETV__" defer></script>
 </body>
 </html>

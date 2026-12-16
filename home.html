@@ -28,7 +28,7 @@
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="__SITE__og.png">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=__ASSETV__">
 <style>
 /* Homepage only. Everything shared with the board pages is in site.css. */
 .main{padding:clamp(26px,4vw,44px) 0 clamp(50px,8vw,90px)}
@@ -184,6 +184,6 @@ div.bcard .btn{color:var(--ox-600);cursor:default}
   el.innerHTML=run;
 })();
 </script>
-<script src="onyx.js" defer></script>
+<script src="onyx.js?v=__ASSETV__" defer></script>
 </body>
 </html>
