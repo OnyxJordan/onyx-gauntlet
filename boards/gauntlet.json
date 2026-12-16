@@ -59,16 +59,18 @@
   "cap": 1000,
   "pool": 25000,
   "prizes": {
-    "1": 6000,
-    "2": 5000,
-    "3": 3750,
-    "4": 2500,
-    "5": 2000,
-    "6": 1250,
-    "7": 750,
-    "8": 500,
-    "9": 500,
-    "10-20": 250
+    "1": 5000,
+    "2": 3000,
+    "3": 2000,
+    "4": 1500,
+    "5": 1000,
+    "6-9": 500,
+    "10-19": 250,
+    "20-24": 125,
+    "25": 1000,
+    "26-34": 125,
+    "35-73": 100,
+    "74-100": 50
   },
   "_affiliate_comment": "An affiliate is a user whose id owns a Promotion. They belong IN the standings: some of them promote the leaderboard, so excluding the whole group was wrong. Keep this false and take out individuals with 'excluded' below. On the dashboard this is the Affiliates toggle, which should be left on All.",
   "_alias_comment": "The table alias this board's query uses for the rows being counted. Only read when exclude_affiliates is true, to aim the Promotion sub-select at the right column.",
@@ -92,5 +94,7 @@
       "date": "2026-12-25",
       "multiplier": 3
     }
-  ]
+  ],
+  "_prize_note_comment": "One line under the prize ladder in the terms, for a place that needs explaining. Empty or absent renders nothing.",
+  "prize_note": "25th place pays 1,000 rather than 125, for Christmas Day."
 }

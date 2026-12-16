@@ -893,6 +893,45 @@ def home_art():
     return HOME_ART.get(THEME) or HOME_ART[""]
 
 
+def ordinal(n):
+    """1 -> 1st. The teens are the exception every naive version gets wrong."""
+    if 10 <= n % 100 <= 20:
+        return f"{n}th"
+    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
+
+
+def prize_terms(cfg):
+    """The prize ladder written out for the terms, as runs of equal prizes.
+
+    The Prize column already shows a player what their own place pays, but it
+    only shows the places on screen, so a hundred-place ladder is invisible
+    below the fold and nobody can see what the tail is worth before they play.
+    This is the whole ladder in one block, built from the same table the page
+    pays from, so it cannot drift from what the rows say.
+
+    Runs collapse: ten places at 250 read as one line, not ten. A single place
+    that interrupts a run (this round, 25th paying more than its neighbours
+    for Christmas Day) falls out of that naturally and gets its own line."""
+    table = cfg["prize_table"]
+    out, i = [], 0
+    while i < len(table):
+        j = i
+        while j + 1 < len(table) and table[j + 1] == table[i]:
+            j += 1
+        if table[i] > 0:
+            where = (ordinal(i + 1) if i == j
+                     else f"{ordinal(i + 1)}&ndash;{ordinal(j + 1)}")
+            out.append(f'<li><b>{where}</b> {table[i]:,}</li>')
+        i = j + 1
+    return "\n          ".join(out)
+
+
+def prize_note(cfg):
+    """An optional line under the ladder, for a place that needs explaining."""
+    note = (cfg.get("prize_note") or "").strip()
+    return f'<p class="pnote">{html.escape(note)}</p>' if note else ""
+
+
 def art_row(shapes):
     """The row of raster art above the terms. One canvas per named shape."""
     return "\n      ".join(
@@ -964,6 +1003,8 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # places or a different pool than the page pays.
                                ("__PLACES__", str(paid)),
                                ("__POOL__", f"{sum(table):,}"),
+                               ("__PRIZE_LIST__", prize_terms(cfg)),
+                               ("__PRIZE_NOTE__", prize_note(cfg)),
                                ("__ABSENT__", cfg.get("absent",
                                    "Players appear after their first round")),
                                ("__DATA__", data)):

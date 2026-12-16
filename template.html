@@ -110,6 +110,21 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
   background:var(--ox-purple);transform:rotate(45deg)}
 .terms p{margin:16px 0 0;font:500 11px/1.8 var(--ox-mono);letter-spacing:.08em;
   text-transform:uppercase;color:var(--ox-mut)}
+/* The prize ladder inside a terms bullet. A hundred places collapse to about
+   a dozen runs, so this is a short grid rather than a long column, and it
+   drops its own diamond markers: nested bullets under a bullet read as noise.
+   The amounts take the prize colour, which is the one thing a player is
+   scanning this block for. */
+.terms .ladder{margin:12px 0 2px;display:grid;gap:4px 18px;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.terms .ladder li{padding:0;display:flex;justify-content:space-between;gap:12px;
+  line-height:1.7;border-bottom:1px dotted var(--ox-stroke)}
+.terms .ladder li::before{display:none}
+.terms .ladder b{font-weight:500;color:var(--ox-400)}
+.terms .ladder li>:last-child,.terms .ladder li{color:var(--ox-mint)}
+.terms .pnote{margin:12px 0 0;text-transform:none;letter-spacing:.03em;
+  font-size:12px;color:var(--ox-lilac)}
+@media(max-width:560px){.terms .ladder{grid-template-columns:1fr}}
 
 .legend{max-width:620px;margin:22px auto 0;text-align:center;
   font:500 11px/1.9 var(--ox-mono);letter-spacing:.04em;color:var(--ox-mut)}
@@ -245,7 +260,12 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
         <li>Players are ranked by __MEASURE__ during that window.__BOOST_TERM____SWEEPS__
             Where two players are level, the one with more __UNIT__ ranks higher.</li>
         <li>The top __PLACES__ places share __POOL__ in Onyx Cash prizes, awarded as
-            shown in the Prize column.</li>
+            shown in the Prize column:
+          <ul class="ladder">
+          __PRIZE_LIST__
+          </ul>
+          __PRIZE_NOTE__
+        </li>
         <li>Prizes are credited within 48 hours of the completion of the
             tournament.</li>
         <li>Standings refresh regularly through the tournament and are marked
