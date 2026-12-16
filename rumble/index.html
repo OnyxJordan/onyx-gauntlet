@@ -145,6 +145,49 @@ tr.flash td{animation:flashrow 1.8s ease-out}
 @media(prefers-reduced-motion:reduce){tr.flash td{animation:none;
   background:rgba(var(--ox-accent-rgb),.14)}}
 
+/* biggest climbers, above the board */
+.movers{margin:0 0 14px;padding:12px 14px;border:1px solid var(--ox-stroke);
+  border-radius:12px;background:var(--ox-ink)}
+.movers h3{margin:0 0 9px;font:600 9px var(--ox-mono);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ox-400)}
+.movers ol{list-style:none;margin:0;padding:0;display:grid;gap:5px 18px;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.movers li{display:flex;align-items:center;gap:9px;
+  font:500 12px var(--ox-mono);letter-spacing:.02em;color:var(--ox-body)}
+.movers li b{color:var(--ox-white);font-weight:500;min-width:2.6em}
+.movers li u{text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.movers li s{text-decoration:none;color:var(--ox-green);font-weight:700}
+.movers li button{border:0;background:transparent;padding:0;cursor:pointer;
+  color:inherit;font:inherit;text-align:left;display:contents}
+
+/* the tracked player's own rank line, accumulated on this device */
+.spark{flex-shrink:0;width:150px;height:34px}
+@media(max-width:520px){.spark{order:4;width:100%}}
+
+/* filter chips under the bar */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--ox-stroke);background:transparent;color:var(--ox-400);
+  font:600 10px var(--ox-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--ox-purple);color:var(--ox-200)}
+.chip[aria-pressed="true"]{border-color:var(--ox-purple);color:var(--ox-white);
+  background:rgba(var(--ox-accent-rgb),.12)}
+
+/* refresh offer */
+.toast{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(18px + var(--ox-sab));z-index:40;
+  display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;
+  border:1px solid var(--ox-purple);border-radius:999px;
+  background:var(--ox-700);box-shadow:0 8px 28px rgba(0,0,0,.55);
+  font:500 12px var(--ox-mono);letter-spacing:.03em;color:var(--ox-white)}
+.toast button{border:1px solid var(--ox-stroke);background:transparent;
+  color:var(--ox-200);font:600 10px var(--ox-mono);letter-spacing:.12em;
+  text-transform:uppercase;padding:6px 12px;border-radius:999px;cursor:pointer}
+.toast button:hover{border-color:var(--ox-purple);color:var(--ox-white)}
+.toast button.x{padding:6px 9px;font-size:13px;letter-spacing:0;line-height:1}
+@media(max-width:480px){.toast{left:12px;right:12px;transform:none}}
+
 /* prize tier dividers inside the table. A hundred paid places is unreadable
    as one run of numbers: these say where each prize step begins, and the cut
    line says where the money stops, which is the one boundary every player is
@@ -304,11 +347,28 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
     <!-- Your own row, kept between visits. What is stored is the digest the
          rows already carry, never the handle itself, so saving this puts no
          username anywhere it was not already. -->
+    <!-- Who is climbing. Built from the Move column the table already shows,
+         so it says nothing the board does not already say, in the one place
+         a player will actually see it. -->
+    <div class="movers" id="movers" hidden>
+      <h3>Biggest climbers</h3>
+      <ol id="moversList"></ol>
+    </div>
+
     <div class="me" id="me" hidden>
       <span class="me-rk" id="meRank"></span>
       <span class="me-txt" id="meTxt"></span>
+      <canvas class="spark" id="meSpark" width="150" height="34" hidden
+              aria-hidden="true"></canvas>
+      <button type="button" id="meShare">Share</button>
       <button type="button" id="meGo">Jump</button>
       <button type="button" class="x" id="meOff" aria-label="Stop tracking">&times;</button>
+    </div>
+
+    <div class="chips">
+      <button type="button" class="chip" id="paidOnly" aria-pressed="false">
+        In the money</button>
+      <button type="button" class="chip" id="toTop" hidden>Back to rank 1</button>
     </div>
     <div class="showing" id="show"></div>
     <div class="board">
@@ -369,6 +429,15 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
     </section>
   </div>
 </main>
+
+<!-- Offered when the board behind this page has been refreshed while it sat
+     open. Never reloads by itself: somebody reading row 400 would lose their
+     place, and a page that moves under you is worse than one that is late. -->
+<div class="toast" id="toast" role="status" hidden>
+  <span>New standings published</span>
+  <button type="button" id="toastGo">Refresh</button>
+  <button type="button" class="x" id="toastX" aria-label="Dismiss">&times;</button>
+</div>
 
 <footer>
   <div class="wrap">
@@ -479,6 +548,11 @@ function render(){
           return m.indexOf(q)>=0||couldBe(m,q);
         })
      :ALL.slice();
+  /* Narrowing to the places that pay. Applied after the search so the two
+     combine rather than fight: a handle that is on the board but out of the
+     money still disappears when the filter is on, which is the honest
+     answer to "show me the money and show me this player". */
+  if(PAID)fil=fil.filter(function(r){return r.p>0});
   fil.sort(function(a,b){
     if(sk==='u')return a.u.localeCompare(b.u)*sd;
     if(sk==='d'){
@@ -564,6 +638,8 @@ function render(){
   document.getElementById('pi').textContent='Page '+pg+' of '+tot;
   var b=document.querySelectorAll('.pages button');
   b[0].disabled=pg<=1;b[1].disabled=pg>=tot;
+  var tt=document.getElementById('toTop');
+  if(tt)tt.hidden=pg<=1;
 }
 
 /* ---------------------------------------------------------------- clock */
@@ -651,7 +727,15 @@ function paintMe(){
   if(row.d>0)bits.push('up '+row.d);
   else if(row.d<0)bits.push('down '+(-row.d));
   else if(row.d===null||row.d===undefined)bits.push('new this round');
+  var h=noteRank(row);
+  /* Your best showing so far is the one number worth keeping when the live
+     rank is going the wrong way. */
+  if(h.length>1){
+    var best=Math.min.apply(null,h.map(function(p){return p[1]}));
+    if(best<row.r)bits.push('best <b>'+ordinalOf(best)+'</b>');
+  }
   document.getElementById('meTxt').innerHTML=bits.join(' &middot; ');
+  drawSpark(h);
 }
 function trackMe(k){ME=k;store(MEKEY,k||null);paintMe()}
 (function(){
@@ -664,6 +748,149 @@ function trackMe(k){ME=k;store(MEKEY,k||null);paintMe()}
     if(row)jumpTo(row.r);
   });
   paintMe();
+})();
+
+/* ------------------------------------------------------------- climbers */
+(function(){
+  var box=document.getElementById('movers');
+  if(!box)return;
+  var top=ALL.filter(function(r){return r.d>0})
+             .sort(function(a,b){return b.d-a.d||a.r-b.r}).slice(0,6);
+  /* Nobody has moved yet on the first snapshot of a round, and an empty
+     "biggest climbers" reads as something broken rather than as nothing
+     having happened. */
+  if(!top.length)return;
+  box.hidden=false;
+  document.getElementById('moversList').innerHTML=top.map(function(r){
+    return '<li><button type="button" data-r="'+r.r+'">'
+      +'<b>'+r.r+'</b><u>'+r.u+'</u><s>&#9650;'+r.d+'</s></button></li>';
+  }).join('');
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-r]');
+    if(b)jumpTo(+b.getAttribute('data-r'));
+  });
+})();
+
+/* --------------------------------------------------------------- filter */
+var PAID=false;
+(function(){
+  var b=document.getElementById('paidOnly');
+  if(!b)return;
+  /* No money on the board means no filter: on a board whose round has not
+     opened, a button that hides every row is just a broken button. */
+  if(!ALL.some(function(r){return r.p>0})){b.hidden=true;return}
+  b.addEventListener('click',function(){
+    PAID=!PAID;b.setAttribute('aria-pressed',PAID?'true':'false');
+    pg=1;render();
+  });
+})();
+
+/* ----------------------------------------------------- my rank, over time */
+/* Kept on this device only. The site keeps a rank history just long enough to
+   draw the Move column, and holding one per player for a whole round would
+   mean rewriting a megabyte of state every hour for a line most players never
+   look at. So the line is accumulated here instead, by the one browser that
+   cares, and it costs the site nothing.
+
+   The first visit is not blank: the Move column already says where this
+   player was a day ago, so that becomes the first point. */
+var HKEY='onyx-hist:'+SLUG;
+function history(){
+  try{
+    var h=JSON.parse(localStorage.getItem(HKEY)||'[]');
+    if(!h.length)return [];
+    /* Defensive: points are only ever appended, so this is already in order,
+       but a clock that jumped backwards would otherwise draw a line that
+       folds back on itself. */
+    return h.sort(function(a,b){return a[0]-b[0]});
+  }catch(e){return []}
+}
+function noteRank(row){
+  if(!row)return [];
+  var h=history(),now=Date.now();
+  if(!h.length&&typeof row.d==='number')h.push([now-864e5,row.r+row.d]);
+  var last=h[h.length-1];
+  /* One point an hour is plenty for a line this size, and it keeps the stored
+     series small enough never to matter. */
+  if(!last||now-last[0]>36e5)h.push([now,row.r]);
+  else last[1]=row.r;
+  if(h.length>240)h=h.slice(-240);
+  try{localStorage.setItem(HKEY,JSON.stringify(h))}catch(e){}
+  return h;
+}
+function drawSpark(h){
+  var c=document.getElementById('meSpark');
+  if(!c||!c.getContext)return;
+  if(h.length<2){c.hidden=true;return}
+  c.hidden=false;
+  var dpr=window.devicePixelRatio||1,w=c.clientWidth||150,hh=c.clientHeight||34;
+  c.width=w*dpr;c.height=hh*dpr;
+  var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,hh);
+  var rs=h.map(function(p){return p[1]}),lo=Math.min.apply(null,rs),
+      hi=Math.max.apply(null,rs),span=Math.max(1,hi-lo),pad=4;
+  function xy(i){
+    /* Rank 1 is the best, so a smaller number has to plot higher. */
+    return [pad+i*(w-2*pad)/Math.max(1,h.length-1),
+            pad+(rs[i]-lo)/span*(hh-2*pad)];
+  }
+  var cs=getComputedStyle(document.documentElement);
+  g.strokeStyle=(cs.getPropertyValue('--ox-mint')||'#a5feaf').trim();
+  g.lineWidth=1.5;g.lineJoin='round';g.beginPath();
+  for(var i=0;i<h.length;i++){var p=xy(i);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
+  g.stroke();
+  var e=xy(h.length-1);
+  g.fillStyle=g.strokeStyle;g.beginPath();g.arc(e[0],e[1],2.4,0,7);g.fill();
+}
+
+/* ---------------------------------------------------------------- share */
+(function(){
+  var b=document.getElementById('meShare');
+  if(!b)return;
+  b.addEventListener('click',function(){
+    var row=ALL.filter(function(r){return r.k===ME})[0];
+    if(!row)return;
+    var url=location.origin+location.pathname+'#r='+row.r,
+        txt=ordinalOf(row.r)+' in the Rips Rumble'
+            +(row.p>0?', paying '+row.p.toLocaleString()+' Onyx Cash':'');
+    if(navigator.share){navigator.share({title:'Rips Rumble',text:txt,url:url})
+      ['catch'](function(){})}
+    else if(navigator.clipboard){
+      navigator.clipboard.writeText(txt+' '+url).then(function(){
+        var was=b.textContent;b.textContent='Copied';
+        setTimeout(function(){b.textContent=was},1600);
+      })['catch'](function(){});
+    }
+  });
+})();
+function ordinalOf(n){
+  if(n%100>=10&&n%100<=20)return n+'th';
+  return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th');
+}
+
+/* ------------------------------------------------- newer standings check */
+(function(){
+  var t=document.getElementById('toast');
+  if(!t||!SLUG)return;
+  var mine=null,off=false;
+  document.getElementById('toastX').addEventListener('click',function(){
+    off=true;t.hidden=true;
+  });
+  document.getElementById('toastGo').addEventListener('click',function(){
+    location.reload();
+  });
+  function look(){
+    if(off||document.hidden)return;
+    fetch('../latest.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(j){
+        if(!j||!j[SLUG])return;
+        if(mine===null){mine=j[SLUG];return}
+        if(j[SLUG]!==mine)t.hidden=false;
+      })['catch'](function(){});
+  }
+  look();
+  setInterval(look,120000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)look()});
 })();
 
 /* --------------------------------------------------------- jump to rank */
@@ -694,7 +921,20 @@ document.addEventListener('keydown',function(e){
   if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
   else if(e.key==='ArrowRight'){go(1);e.preventDefault()}
+  /* The two things anyone does twice on this page. */
+  else if(e.key==='/'){document.getElementById('q').focus();e.preventDefault()}
+  else if(e.key==='m'||e.key==='M'){
+    var row=ME?ALL.filter(function(r){return r.k===ME})[0]:null;
+    if(row){jumpTo(row.r);e.preventDefault()}
+  }
 });
+(function(){
+  var tt=document.getElementById('toTop');
+  if(tt)tt.addEventListener('click',function(){pg=1;render();
+    document.getElementById('show').scrollIntoView({block:'start',
+      behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
+  });
+})();
 
 (function(){
   /* The ranks on the board, which is all this page ever says about size.
