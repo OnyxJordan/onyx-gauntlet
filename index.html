@@ -45,13 +45,18 @@ if (!window.OXAPP) {
 }
 </script>
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
-<link rel="stylesheet" href="site.css?v=f4a896133c">
+<link rel="stylesheet" href="site.css?v=dbd2606b41">
 <style>
 /* Homepage only. Everything shared with the board pages is in site.css. */
 .main{padding:clamp(26px,4vw,44px) 0 clamp(50px,8vw,90px)}
 
 /* one card per board */
-.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+/* 300 rather than 320, which is not a taste change: an open fold leaves 635
+   pixels inside the gutters, and two 320 tracks plus the gap wanted 654. It
+   missed a second column by nineteen pixels and stacked two full-width cards
+   down a screen that had room for both side by side. A phone is nowhere near
+   either number and still gets one. */
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
   gap:clamp(14px,2vw,20px)}
 .bcard{position:relative;display:flex;flex-direction:column;overflow:hidden;
   border:1px solid var(--ox-stroke);background:var(--ox-ink);
@@ -242,6 +247,6 @@ if (window.OXAPP && 'serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="onyx.js?v=f4a896133c" defer></script>
+<script src="onyx.js?v=dbd2606b41" defer></script>
 </body>
 </html>
