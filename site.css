@@ -72,7 +72,7 @@
   --ox-neg:#a8b8c4;
   --ox-accent-rgb:255,59,78;
 }
-/* Gold, not red, on the money. The prize column and the stat numbers are the
+/* Gold, not red, on the prizes. The prize column and the stat numbers are the
    two places a player's eye goes, and gold says prize in a way red does not. */
 :root[data-theme="christmas"] .stat b,
 :root[data-theme="christmas"] .bnums b{color:#f5c451}
@@ -246,4 +246,26 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
 @media (max-width:460px){
   .stat b{font-size:20px}
 }
+/* A folding phone, opened, is wide and short: about as tall as a phone and
+   nearly square. Everything in the hero is sized from the viewport width,
+   which on that shape is the dimension that is not scarce, so the headline
+   arrives at a tablet's size on a screen shorter than a phone's. Measured on
+   an open fold the hero came to 596 of 760 pixels and the table began 145
+   pixels below the bottom of the screen, which is what it looked like: a
+   title, and no standings.
+
+   So where the viewport is wide but not tall, the hero is sized from the
+   height instead. Bounded above 1100px so a desktop window keeps the hero it
+   was designed with, and below 600px so a phone does: this is for the shape
+   in between, which is a fold, a small tablet in landscape, or a phone turned
+   sideways. */
+@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+  .hero{padding-top:clamp(16px,3.2vh,40px)}
+  .hero-in{gap:clamp(7px,1.5vh,16px);padding-bottom:clamp(12px,2.4vh,30px)}
+  .hero h1{font-size:clamp(27px,7vh,62px)}
+  .hero-round{margin-bottom:0}
+  .stat{padding:clamp(9px,1.7vh,18px) clamp(8px,2vw,22px)}
+  .stat b{font-size:clamp(19px,3.4vh,32px);margin-bottom:4px}
+}
+
 @media (prefers-reduced-motion:reduce){.marq>div{animation:none}}
