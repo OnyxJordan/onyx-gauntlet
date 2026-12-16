@@ -494,17 +494,27 @@ function digest(s){
 }
 /* Could this masked handle be the name being typed?
 
-   The mask already shows three things about a username: its first character,
-   its last two, and its length. Matching what is typed against only those,
-   and letting the hidden middle match anything, narrows the board as someone
-   types their own name without putting a single new character on the page.
+   The mask shows three things about a username: its first character, its last
+   two, and its length. All three can be checked only when the typed text is
+   as long as the mask, which is to say when it could be the whole handle.
 
-   So "bb" keeps b***56 on screen, because the first letter agrees and the
-   second is hidden and cannot be ruled out, and each further character cuts
-   the list down. It is a could-be match, not proof: "bx" survives too. The
-   digest above is what identifies the row exactly once the whole name is in. */
+   While somebody is mid-word the length is unknown, so only the first
+   character can be checked, and on a thousand-row board that narrows to about
+   one row in thirty: "ausgodeth" used to return twenty-six handles, every one
+   of them eleven to fifteen characters long and so ruled out by length alone
+   before a single letter was compared. A list like that is not a search, it
+   is every handle starting with A.
+
+   So a candidate has to be either the same length as what is typed, where the
+   first character, the last two and the length all have to agree, or short
+   enough that a prefix is plainly what was meant. "bb" still keeps b***56 on
+   screen; nine characters no longer keep a fifteen-character handle. It stays
+   a could-be, not proof, since the middle is hidden: the digest above is what
+   identifies a row exactly once a whole name is in. */
+var PREFIX_MAX=3;
 function couldBe(mask,q){
   if(q.length>mask.length)return false;
+  if(q.length<mask.length&&q.length>PREFIX_MAX)return false;
   for(var i=0;i<q.length;i++){
     var m=mask.charAt(i);
     if(m!=='*'&&m!==q.charAt(i))return false;
@@ -570,9 +580,15 @@ function render(){
   var tot=Math.max(1,Math.ceil(fil.length/ps)),st=(pg-1)*ps,sl=fil.slice(st,st+ps);
   /* The typed name has been hashed and matches nobody, so it is not on this
      round's board. Say so before the could-be list, or a full username that is
-     simply absent reads as a search that returned the wrong people. */
+     simply absent reads as a search that returned the wrong people.
+
+     Only past prefix length, though. One or two letters is somebody browsing,
+     and "no player named a" is both silly and discouraging when what they are
+     looking at is a perfectly good list of handles starting with a. The
+     threshold is the same one the matcher uses, so the message and the rows
+     always describe the same search. */
   var raw=document.getElementById('q').value.trim();
-  var absent=!!(q&&QK&&!hit.length);
+  var absent=!!(q&&QK&&!hit.length&&q.length>PREFIX_MAX);
   document.getElementById('show').textContent=(absent
     ? 'No player named "'+raw+'" on this round\'s board'
       +(fil.length?' · '+fil.length.toLocaleString()+' handles could match':'')
