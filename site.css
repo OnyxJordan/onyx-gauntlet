@@ -260,13 +260,68 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
    in between, which is a fold, a small tablet in landscape, or a phone turned
    sideways. */
 @media (min-width:600px) and (max-width:1100px) and (max-height:920px){
-  .hero{padding-top:clamp(16px,3.2vh,40px)}
-  .hero-in{gap:clamp(7px,1.5vh,16px);padding-bottom:clamp(12px,2.4vh,30px)}
-  .hero h1{font-size:clamp(27px,7vh,62px)}
-  .hero-round{margin-bottom:0}
-  .stat{padding:clamp(9px,1.7vh,18px) clamp(8px,2vw,22px)}
-  .stat b{font-size:clamp(19px,3.4vh,32px);margin-bottom:4px}
+  /* The header and the marquee are chrome, and on a screen this short they
+     were charging a phone's worth of height for it. */
+  .head-in{height:52px}
+  .marq{padding:8px 0}
+
+  /* The hero keeps its shape and loses its air. Every measure below is a
+     fraction of the height, so it is the scarce dimension that decides how
+     big the title is, which on this screen is the whole problem. */
+  .hero{padding-top:clamp(10px,1.6vh,22px)}
+  .hero-in{gap:clamp(5px,1.1vh,12px);padding-bottom:clamp(8px,1.5vh,18px)}
+  .hero h1{font-size:clamp(26px,5.6vh,48px)}
+  .hero-round{margin-bottom:0;font-size:clamp(10px,1.5vh,12px)}
+  .hero-sub{font-size:clamp(10px,1.5vh,12px);line-height:1.5}
+  .boost{padding:6px 12px;font-size:clamp(9px,1.3vh,11px)}
+  .clock{margin-top:4px;font-size:clamp(10px,1.4vh,12px)}
+  .prog{margin-top:6px}
+
+  /* The stat strip is three numbers; it does not need a phone's padding when
+     the standings are the thing being kept off the screen. */
+  .stat{padding:clamp(7px,1.3vh,14px) clamp(8px,2vw,22px)}
+  .stat b{font-size:clamp(17px,2.9vh,28px);margin-bottom:3px}
   .stamp{margin-bottom:9px}
+}
+
+/* Trimming the hero was not using the fold, only surviving it. The screen is
+   nearly square, so the half of it to the right of a left-aligned title is
+   free, and the stat strip is exactly the thing to put there: three numbers
+   that want to be read, not a band that wants to be scrolled past.
+
+   The title moves left, the strip becomes a card beside it, and the standings
+   start 240 pixels higher than they did, which on an open fold is four rows
+   on screen instead of none.
+
+   Every rule is behind :has(.stats) for two reasons. The homepage hero has no
+   strip, so without it the title sat in the left column of a layout with
+   nothing in the right one. And a browser without :has drops these rules
+   together rather than keeping the ones that would restyle the strip into a
+   full-width column with nothing beside it, so it lands on the trimmed hero
+   above instead of on a broken one. */
+@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+  .hero:has(.stats){display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(170px,auto);
+    align-items:center;column-gap:clamp(14px,2.5vw,28px);
+    padding:clamp(10px,1.6vh,22px) clamp(16px,4vw,48px) clamp(8px,1.4vh,16px)}
+  .hero:has(.stats)>.wrap{padding:0;max-width:none}
+  .hero:has(.stats) .hero-in{text-align:left;align-items:flex-start;
+    padding-bottom:0}
+  .hero:has(.stats) .gline{justify-content:flex-start}
+  .hero:has(.stats) .stats{grid-template-columns:minmax(0,1fr);
+    border:1px solid var(--ox-stroke);border-radius:10px;overflow:hidden}
+  .hero:has(.stats) .stat{border-left:0;border-top:1px solid var(--ox-stroke);
+    text-align:left;padding:clamp(7px,1.2vh,12px) 14px}
+  .hero:has(.stats) .stat:first-child{border-top:0}
+}
+
+/* Installed, there is no address bar and no browser toolbar, so the same
+   screen has roughly a hundred more pixels of page. Give a little of it back
+   to the hero rather than leaving it compressed as though the chrome were
+   still there. */
+@media (display-mode:standalone) and (min-width:600px) and (max-width:1100px) and (max-height:920px){
+  .hero h1{font-size:clamp(28px,6.4vh,54px)}
+  .hero-in{gap:clamp(6px,1.4vh,14px)}
 }
 
 @media (prefers-reduced-motion:reduce){.marq>div{animation:none}}
