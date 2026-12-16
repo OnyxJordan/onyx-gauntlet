@@ -38,6 +38,54 @@
   --ox-raster:'Doto','Geist Mono',monospace;
   --ox-sat:env(safe-area-inset-top,0px); --ox-sab:env(safe-area-inset-bottom,0px);
 }
+
+/* ------------------------------------------------------------------ themes
+
+   A season re-points the tokens above and nothing else. Every rule in this
+   file, and every rule in the two page templates, reads var(--ox-*), so a
+   palette block is the whole costume: no rule below this point knows which
+   season it is in, and taking the season off is deleting the attribute, not
+   unpicking a diff. build.py writes the attribute from its THEME constant.
+
+   Christmas, Jordan 12/16, through the 26th. Red carries the accent, holly
+   answers it, gold marks the prizes, and the base stays Onyx black so the
+   site still reads as Onyx wearing a season rather than a different product.
+   The reds are the one real risk here: a saturated red on near-black is the
+   classic way to make text vibrate, so the accent red is only ever a border,
+   an icon or a large display glyph, and anything at body size that used to
+   be purple becomes the pale ice instead, which clears AA on this base. */
+:root[data-theme="christmas"]{
+  --ox-700:#16110f; --ox-600:#3b2b2b; --ox-stroke:#3a2a2a;
+  --ox-body:#d9c9c4;
+  /* The accent and its deep form: holiday red, and a cranberry for pressed
+     and hover states where the bright red would glare. */
+  --ox-purple:#ff3b4e; --ox-purple-d:#b01427;
+  /* What was lilac is now the pale ice that body-size accent text uses. */
+  --ox-lilac:#ffd9d4;
+  /* Holly answers the red; the mint is its pale form, and gold is the prize
+     colour, which is why the seed green and the mint swap roles here. */
+  --ox-blue:#1f9d55; --ox-green:#2fbf6b; --ox-mint:#f5c451;
+  /* The down arrow cannot be the holly, which is what the up arrow is, and it
+     cannot be the red, which is the accent and would read as an alert next to
+     red rank numbers. A cool silver reads as "slipped" and separates from the
+     green at a glance, which is the whole job of that column. */
+  --ox-neg:#a8b8c4;
+  --ox-accent-rgb:255,59,78;
+}
+/* Gold, not red, on the money. The prize column and the stat numbers are the
+   two places a player's eye goes, and gold says prize in a way red does not. */
+:root[data-theme="christmas"] .stat b,
+:root[data-theme="christmas"] .bnums b{color:#f5c451}
+/* Snow on the rule under the header: a one pixel line is too thin to carry a
+   hue, so it stays neutral and only the glow above it turns. */
+:root[data-theme="christmas"] .head{box-shadow:0 1px 0 rgba(255,59,78,.18)}
+/* Knock the falling layer back. The hero text sits above it, but the date line
+   is letter-spaced mono, so at full strength the snow reads through the gaps
+   between characters and the line looks like it has been typed over. The
+   purple marks this replaced were a dimmer colour to begin with and did not
+   need this; near-white snow on near-black does. */
+:root[data-theme="christmas"] .hero-fall{opacity:.5}
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ox-black);color:var(--ox-white);font-family:var(--ox-display);
   font-stretch:100%;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}

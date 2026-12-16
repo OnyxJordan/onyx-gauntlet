@@ -1,30 +1,49 @@
 {
   "_comment": "Rips Rumble. Ranked by total pack purchases, which is the sum of DEBIT rows in RipsWalletTransaction. A far bigger field than the Gauntlet: about 6,600 players over a week against 950.",
-
   "slug": "rumble",
   "out": "rumble/index.html",
-
   "_snapshot_comment": "Row 2 of retool_db.gauntlet_standings. The same gauntlet-refresh workflow writes both rows in one run, so the Rumble costs no extra Retool workflow run.",
   "snapshot_id": 2,
   "sql": "sql/rumble.sql",
-
   "nav_label": "Rips Rumble",
   "title": "Rips Rumble",
   "eyebrow": "Rips",
-  "headline": ["Rips", "Rumble"],
+  "headline": [
+    "Rips",
+    "Rumble"
+  ],
   "ranked_by": "Ranked By Amount Staked On Packs",
-
   "_art_comment": "Rips rains cards instead of leaves, because the board is about ripping packs. 'rain' means they keep coming without anyone touching the page; the pointer still sheds a trail on top of that. The cards are plain trading cards drawn by the raster engine, not any publisher's artwork or trade dress.",
   "art": {
-    "fall": "cardBall,cardSport",
-    "fall_tone": "lilac",
-    "rain": 1.5,
-    "field_tone": "purple",
-    "crest_tone": "lilac",
-    "crest": "cardBall",
-    "row": [["cardBall", "purple"], ["cardSport", "lilac"], ["mark", "purple"], ["cardSport", "blue"], ["cardBall", "lilac"]]
+    "fall": "snowflake",
+    "fall_tone": "snow",
+    "rain": 1.1,
+    "field_tone": "pine",
+    "crest_tone": "gold",
+    "crest": "gift",
+    "row": [
+      [
+        "gift",
+        "red"
+      ],
+      [
+        "cardBall",
+        "gold"
+      ],
+      [
+        "tree",
+        "holly"
+      ],
+      [
+        "cardSport",
+        "red"
+      ],
+      [
+        "gift",
+        "gold"
+      ]
+    ]
   },
-
   "_banners_comment": "See the Gauntlet board file. Empty on purpose: the round creatives run in the Onyx app, not on this site (Jordan 12/9).",
   "banners": [],
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
@@ -33,11 +52,9 @@
   "_terms_comment": "No qualifier: unlike the Gauntlet this counts every pack purchase, sweeps or not, which is what 'stake are total purchases of packs' means.",
   "qualifier": "",
   "tiebreak": "packs",
-
   "_window_comment": "Inclusive YYYY-MM-DD bounds, Eastern. Two days only.",
-  "start_date": "2026-12-09",
-  "end_date": "2026-12-15",
-
+  "start_date": "2026-12-16",
+  "end_date": "2026-12-26",
   "_prizes_comment": "The original Gauntlet ladder: 10,000 across 20 places. 'pool' is a checksum and the build aborts if the ladder does not sum to it.",
   "_cap_comment": "How many ranks the page lists, and so how many it can search. HARD CAP. Jordan, 2026-11-25: \"I don't want more than 1000 it's a hard cap I don't want the public to know exactly how many enter\". So nothing on the page may count or imply the size of the field: the Players tile shows the ranks listed, not the entrants, and the query must never carry a total back. Ranks past 1000 are off the board and cannot be searched for; that is the accepted trade.",
   "cap": 1000,
@@ -54,17 +71,25 @@
     "9": 125,
     "10-20": 50
   },
-
   "_affiliate_comment": "Affiliates are in, as on the Gauntlet since 2026-11-20. The Rips query has no affiliate clause at all.",
   "_alias_comment": "The table alias this board's query uses for the rows being counted. Only read when exclude_affiliates is true, to aim the Promotion sub-select at the right column.",
   "stake_col": "rwt.\"amountCents\"",
   "time_col": "rwt.\"createdAt\"",
   "user_alias": "rwt",
   "exclude_affiliates": false,
-
   "_excluded_comment": "Individuals kept out, as one-way digests rather than usernames because this repository is public. Generate one with: python3 build.py --exclude-key \"thehandle\"",
   "excluded": [],
-
   "_final_comment": "Set true for the closing update. Changes the hero line to 'Final Standings as of'.",
-  "final": true
+  "final": false,
+  "_boosts_comment": "Days whose stake counts more, each a calendar day Eastern. The query and the hero line are both built from this list, so they cannot disagree. A day may appear once only. Empty or absent means no boost. Changing it means re-pasting that board's standings query into the Retool workflow.",
+  "boosts": [
+    {
+      "date": "2026-12-24",
+      "multiplier": 2
+    },
+    {
+      "date": "2026-12-25",
+      "multiplier": 3
+    }
+  ]
 }

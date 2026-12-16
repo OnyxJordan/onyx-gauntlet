@@ -23,7 +23,13 @@
     // keeps its own copy of the engine, so these and the shapes below do not
     // exist in onyx-baseball-fix. Keep them when syncing the engine back.
     amber: [255, 168, 61], ember: [255, 122, 48], cranberry: [214, 58, 74],
-    wheat: [240, 200, 128]
+    wheat: [240, 200, 128],
+    // Christmas tones, same deal as the harvest ones above: this repository
+    // owns its copy of the engine. Snow is cooled rather than pure white so
+    // falling flakes separate from the page's own white type instead of
+    // reading as stray characters.
+    red: [255, 59, 78], holly: [47, 191, 107], pine: [31, 157, 85],
+    gold: [245, 196, 81], snow: [223, 238, 255]
   };
   var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -258,6 +264,71 @@
     //
     // The capsule is ours: a ball split by a band, with the Onyx mark for the
     // button. Not the red-and-white one, which is Nintendo's.
+    // Christmas. All three are built to survive the brightness ramp at a few
+    // dozen cells across, which is what killed the wordmark: fine detail
+    // dissolves, so these are big filled masses with the detail cut back out
+    // as negative space, which the ramp keeps.
+    snowflake: function (c) {
+      ball(c, function (c) {
+        c.lineWidth = 0.13;
+        c.beginPath();
+        for (var i = 0; i < 6; i++) {
+          var a = Math.PI * i / 3, dx = Math.cos(a), dy = Math.sin(a);
+          c.moveTo(0, 0); c.lineTo(dx * 0.94, dy * 0.94);
+          for (var k = 0; k < 2; k++) {          // two pairs of branches an arm
+            var at = 0.44 + k * 0.3, bl = 0.3 - k * 0.1;
+            var bx = dx * at, by = dy * at;
+            for (var s = -1; s <= 1; s += 2) {
+              var b = a + s * 0.7;
+              c.moveTo(bx, by);
+              c.lineTo(bx + Math.cos(b) * bl, by + Math.sin(b) * bl);
+            }
+          }
+        }
+        c.stroke();
+        c.beginPath(); c.arc(0, 0, 0.15, 0, 7); c.fill();
+      });
+    },
+    tree: function (c) {
+      ball(c, function (c) {
+        c.beginPath(); c.rect(-0.13, 0.6, 0.26, 0.34); c.fill();      // trunk
+        var tiers = [[-0.14, 0.64, 0.72], [-0.46, 0.32, 0.58], [-0.76, 0.0, 0.44]];
+        for (var i = 0; i < tiers.length; i++) {
+          c.beginPath();
+          c.moveTo(0, tiers[i][0]);
+          c.lineTo(tiers[i][2], tiers[i][1]);
+          c.lineTo(-tiers[i][2], tiers[i][1]);
+          c.closePath(); c.fill();
+        }
+        c.beginPath();                                                // star
+        for (var k = 0; k < 10; k++) {
+          var a = -Math.PI / 2 + Math.PI * k / 5, rr = k % 2 ? 0.06 : 0.14;
+          var x = Math.cos(a) * rr, y = -0.86 + Math.sin(a) * rr;
+          if (k) c.lineTo(x, y); else c.moveTo(x, y);
+        }
+        c.closePath(); c.fill();
+        cut(c, function (c) {                                         // baubles
+          c.moveTo(-0.3, 0.44); c.lineTo(-0.29, 0.44);
+          c.moveTo(0.28, 0.5); c.lineTo(0.29, 0.5);
+          c.moveTo(-0.2, 0.12); c.lineTo(-0.19, 0.12);
+          c.moveTo(0.21, 0.18); c.lineTo(0.22, 0.18);
+          c.moveTo(0.02, -0.2); c.lineTo(0.03, -0.2);
+        }, 0.14);
+      });
+    },
+    gift: function (c) {
+      ball(c, function (c) {
+        c.beginPath(); c.rect(-0.8, -0.26, 1.6, 1.08); c.fill();       // box
+        c.beginPath(); c.rect(-0.92, -0.54, 1.84, 0.28); c.fill();     // lid
+        c.beginPath(); c.ellipse(-0.27, -0.74, 0.27, 0.2, -0.45, 0, 7); c.fill();
+        c.beginPath(); c.ellipse(0.27, -0.74, 0.27, 0.2, 0.45, 0, 7); c.fill();
+        c.beginPath(); c.arc(0, -0.58, 0.1, 0, 7); c.fill();           // knot
+        cut(c, function (c) {
+          c.moveTo(0, -0.5); c.lineTo(0, 0.86);                        // ribbon
+          c.moveTo(-0.92, -0.26); c.lineTo(0.92, -0.26);               // lid seam
+        }, 0.1);
+      });
+    },
     cardBall: function (c) { cardFace(c, function (c, w, h) {
       var R = w * 0.25, cx = w / 2, cy = h / 2;
       c.save(); c.globalCompositeOperation = 'destination-out';

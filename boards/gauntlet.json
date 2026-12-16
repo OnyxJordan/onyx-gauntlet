@@ -12,18 +12,37 @@
     "Gauntlet"
   ],
   "ranked_by": "Ranked By Total Onyx Cash Staked",
-
   "_art_comment": "The raster art. 'fall' is the shape that drifts past the headline, 'rain' how many a second arrive from above on their own (0 = only the pointer sheds them), 'crest' the pair flanking the headline, 'row' the strip above the terms as [shape, tone] pairs.",
   "art": {
-    "fall": "mark",
-    "fall_tone": "purple",
-    "rain": 2.4,
-    "field_tone": "purple",
-    "crest_tone": "purple",
-    "crest": "mark",
-    "row": [["mark", "purple"], ["mark", "lilac"], ["mark", "blue"], ["mark", "lilac"], ["mark", "purple"]]
+    "fall": "snowflake",
+    "fall_tone": "snow",
+    "rain": 1.1,
+    "field_tone": "red",
+    "crest_tone": "holly",
+    "crest": "tree",
+    "row": [
+      [
+        "tree",
+        "holly"
+      ],
+      [
+        "gift",
+        "red"
+      ],
+      [
+        "snowflake",
+        "snow"
+      ],
+      [
+        "gift",
+        "gold"
+      ],
+      [
+        "tree",
+        "holly"
+      ]
+    ]
   },
-
   "_banners_comment": "Promo creatives shown above the table, in order. Paths are relative to the site root; build.py makes them relative to the page. 645x268, and the slot holds that aspect whatever the file is, so a creative at another size letterboxes rather than breaking the layout. Empty means none: the row collapses here and on the homepage. Jordan 12/9: the round creatives run in the Onyx app, not on this site, so this stays empty unless he asks for one here. The files stay in art/ either way.",
   "banners": [],
   "_absent_comment": "Shown when a search finds nobody. Replaced automatically when the field is larger than the board, which is then the real reason.",
@@ -33,8 +52,8 @@
   "qualifier": "Sweepstakes play only.",
   "tiebreak": "rounds",
   "_window_comment": "Inclusive YYYY-MM-DD bounds, Eastern. Must match the Custom range you set on the dashboard's Leaderboard tab.",
-  "start_date": "2026-12-09",
-  "end_date": "2026-12-15",
+  "start_date": "2026-12-16",
+  "end_date": "2026-12-26",
   "_prizes_comment": "Keys are a rank ('7') or an inclusive range ('10-20'). 'pool' is a checksum: the build aborts if the ladder does not sum to it. These values mirror PRIZE_TABLE in the dashboard's frontend/utils/format.ts, so change both together.",
   "_cap_comment": "How many ranks the page lists. HARD CAP, same rule as the Rumble: the entry count is not published, so the Players tile is the ranks listed and nothing computes the field.",
   "cap": 1000,
@@ -57,12 +76,21 @@
   "stake_col": "tpb.\"stakeCents\"",
   "time_col": "tpb.\"createdAt\"",
   "_boost_comment": "A single calendar day, Eastern, whose stake counts boost_multiplier times toward the ranking, for the rest of the round and not just while the day is live. Remove boost_date to rank on plain stake. Whenever this is set the page says so: a ranking rule the board does not state is one players cannot check.",
-  "boost_date": "2026-12-09",
-  "boost_multiplier": 2,
   "user_alias": "tpb",
   "exclude_affiliates": false,
   "_excluded_comment": "Individuals kept out of the standings, held as one-way digests rather than usernames because this repository is public. Generate one with: python3 build.py --exclude-key \"thehandle\" then paste the line it prints here. Matching ignores case and surrounding spaces. Everyone below an excluded player moves up a place, so this changes who is paid.",
   "excluded": [],
   "_final_comment": "Set true for the closing update of a round. Changes the hero line to 'Final Standings as of'.",
-  "final": true
+  "final": false,
+  "_boosts_comment": "Days whose stake counts more, each a calendar day Eastern. The query and the hero line are both built from this list, so they cannot disagree. A day may appear once only. Empty or absent means no boost. Changing it means re-pasting that board's standings query into the Retool workflow.",
+  "boosts": [
+    {
+      "date": "2026-12-24",
+      "multiplier": 2
+    },
+    {
+      "date": "2026-12-25",
+      "multiplier": 3
+    }
+  ]
 }

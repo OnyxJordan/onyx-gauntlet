@@ -56,6 +56,18 @@ HOME_OUT = ROOT / "index.html"
 # produced it. Adding a third board is adding a file, not editing this script.
 DEFAULT_BOARDS = ("gauntlet", "rumble")
 
+# The site's seasonal dress, as one word written onto <html data-theme="...">.
+# site.css holds the house Onyx palette on :root and every seasonal palette as
+# an override block keyed off this attribute, so a season is a palette swap
+# rather than a rewrite of the stylesheet: set this back to "" and the whole
+# site returns to house Onyx on the next publish, with nothing else to undo.
+# The board files' art (which shapes fall, which tones they take) is separate
+# and seasonal in its own right, because a theme cannot know that the Rumble
+# draws card packs while the Gauntlet draws the Onyx mark.
+#   ""           house Onyx: purple, lilac, blue on black
+#   "christmas"  red, holly and gold, with snow (Jordan 12/16, through the 26th)
+THEME = "christmas"
+
 # Where this site is served from. Only the share-card tags need it: an
 # unfurler fetches og:image by itself and has nowhere to resolve a relative
 # path against, so those URLs have to be absolute. Everything the browser
@@ -113,47 +125,95 @@ def nav_html(current=None):
     return "\n      ".join(out)
 
 
+def theme_attr():
+    """THEME as the attribute that goes on <html>, or nothing at all.
+
+    An empty THEME renders no attribute rather than data-theme="", so the
+    house build's markup is byte for byte what it was before seasons existed
+    and a diff after the holiday shows the palette coming off, nothing more."""
+    if not THEME:
+        return ""
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", THEME):
+        raise SystemExit(f"THEME {THEME!r} must be lowercase letters, digits and hyphens")
+    return f' data-theme="{THEME}"'
+
+
+def boost_days(cfg):
+    """The board's boost days as [(date, multiplier), ...], earliest first.
+
+    The board file carries "boosts": [{"date": ..., "multiplier": ...}, ...].
+    A single "boost_date"/"boost_multiplier" pair is still read, because the
+    December 9 round shipped that shape and a board file written then must not
+    silently lose its boost.
+
+    Dates are parsed here rather than at the point of use, so a malformed one
+    fails the build instead of reaching the query as a literal, and the same
+    day cannot appear twice with two multipliers, which would make the hero
+    line and the SQL disagree about what a day is worth."""
+    raw = list(cfg.get("boosts") or [])
+    if not raw and cfg.get("boost_date"):
+        raw = [{"date": cfg["boost_date"],
+                "multiplier": cfg.get("boost_multiplier", 2)}]
+    out = {}
+    for b in raw:
+        day = datetime.date.fromisoformat(b["date"])
+        mult = int(b.get("multiplier", 2))
+        if mult < 1:
+            raise SystemExit(f"{cfg['slug']}: a boost multiplier must be 1 or more")
+        if day in out:
+            raise SystemExit(f"{cfg['slug']}: {day} is listed as a boost twice")
+        out[day] = mult
+    return sorted(out.items())
+
+
 def stake_sum(cfg):
     """What goes inside SUM() for the ranked value.
 
-    Normally the stake column itself. On a boost day, that column doubled for
-    the rows falling inside one calendar day, Eastern, so a 2X day keeps
-    counting double for the rest of the round rather than only while the day
-    is live. The day is a fixed date and goes in as a literal in every flavor:
-    it is not the round window and never comes from the request.
+    Normally the stake column itself. On a boost day, that column multiplied
+    for the rows falling inside one calendar day, Eastern, so a boost keeps
+    counting for the rest of the round rather than only while the day is live.
+    Each day is a fixed date and goes in as a literal in every flavor: it is
+    not the round window and never comes from the request.
 
-    A board with no boost_date renders exactly the plain column it rendered
-    before this existed, so leaving the boost out changes nothing."""
+    Several days become several WHEN arms of one CASE, which is why the days
+    cannot overlap: Postgres takes the first arm that matches, so a day listed
+    twice would quietly pay the first multiplier and ignore the second.
+
+    A board with no boosts renders exactly the plain column it rendered before
+    this existed, so leaving them out changes nothing."""
     col = cfg["stake_col"]
-    day = cfg.get("boost_date")
-    if not day:
+    days = boost_days(cfg)
+    if not days:
         return col
-    datetime.date.fromisoformat(day)          # refuse a malformed date here
-    mult = int(cfg.get("boost_multiplier", 2))
-    if mult < 1:
-        raise SystemExit(f"{cfg['slug']}: boost_multiplier must be 1 or more")
     when = cfg["time_col"]
-    return (f"CASE WHEN {when} >= '{day}'::date::timestamp AT TIME ZONE 'America/New_York'\n"
-            f"                 AND {when} <  ('{day}'::date + 1)::timestamp AT TIME ZONE 'America/New_York'\n"
-            f"                THEN {col} * {mult} ELSE {col} END")
-
+    arms = "\n".join(
+        f"                 WHEN {when} >= '{day}'::date::timestamp AT TIME ZONE 'America/New_York'\n"
+        f"                  AND {when} <  ('{day}'::date + 1)::timestamp AT TIME ZONE 'America/New_York'\n"
+        f"                 THEN {col} * {mult}"
+        for day, mult in days)
+    return f"CASE\n{arms}\n                 ELSE {col} END"
 
 
 def boost_lines(cfg):
-    """The hero line and the terms sentence for a boost day, or two empty
-    strings. Both come from the same board fields the query does, so the page
+    """The hero pill and the terms sentence for the boost days, or two empty
+    strings. Both come from the same board field the query does, so the page
     cannot advertise a multiplier the ranking is not applying, or stay silent
     about one it is."""
-    day = cfg.get("boost_date")
-    if not day:
+    days = boost_days(cfg)
+    if not days:
         return "", ""
-    when = datetime.date.fromisoformat(day)
-    mult = int(cfg.get("boost_multiplier", 2))
     # "2X", not "2x": the rest of the hero is uppercase mono.
-    label = f"{mult}X"
-    pretty = f"{when:%A %B} {when.day}"
-    return (f'<p class="boost">{label} on all stake placed {pretty}</p>',
-            f" Stake placed on {pretty} counts {label} toward the ranking.")
+    parts = [(f"{mult}X", f"{day:%A %B} {day.day}") for day, mult in days]
+    pill = " · ".join(f"{label} {pretty}" for label, pretty in parts)
+    if len(parts) == 1:
+        label, pretty = parts[0]
+        terms = f" Stake placed on {pretty} counts {label} toward the ranking."
+    else:
+        each = ", ".join(f"{pretty} counts {label}" for label, pretty in parts[:-1])
+        label, pretty = parts[-1]
+        terms = (f" Stake placed on {each} and {pretty} counts {label} "
+                 f"toward the ranking.")
+    return f'<p class="boost">{pill}</p>', terms
 
 
 
@@ -811,6 +871,28 @@ def report(names):
                 print(f"    rank {hit[0]}: {hit[1]}", file=sys.stderr)
 
 
+# The homepage's own art, per theme. A board page takes its shapes and tones
+# from its board file; the homepage belongs to no board, so its art lives here
+# and follows THEME. Same keys a board's "art" block uses.
+HOME_ART = {
+    "": {"fall": "mark", "fall_tone": "purple", "rain": 2.4,
+         "field_tone": "purple", "crest": "mark", "crest_tone": "purple",
+         "row": [["mark", "purple"], ["mark", "lilac"], ["mark", "blue"],
+                 ["mark", "lilac"], ["mark", "purple"]]},
+    "christmas": {"fall": "snowflake", "fall_tone": "snow", "rain": 1.1,
+                  "field_tone": "red", "crest": "tree", "crest_tone": "holly",
+                  "row": [["tree", "holly"], ["gift", "red"],
+                          ["snowflake", "snow"], ["gift", "gold"],
+                          ["tree", "holly"]]},
+}
+
+
+def home_art():
+    """The homepage art block for the theme in force, falling back to house
+    Onyx so a theme added to site.css without art here still builds."""
+    return HOME_ART.get(THEME) or HOME_ART[""]
+
+
 def art_row(shapes):
     """The row of raster art above the terms. One canvas per named shape."""
     return "\n      ".join(
@@ -874,6 +956,7 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # the shared assets are reached relatively.
                                ("__UP__", here(cfg)),
                                ("__SITE__", SITE),
+                               ("__THEME__", theme_attr()),
                                ("__OGURL__", SITE + f"{Path(cfg['out']).parent}/"),
                                ("__ROUND__", round_line(cfg)),
                                # Counted from the ladder rather than written out,
@@ -996,6 +1079,7 @@ def write_home(built):
     words = ["Onyx Leaderboards"] + [c.get("title", c["slug"]) for c in boards] \
         + [f"{pool:,} Onyx Cash Prizes", "Live Standings"]
 
+    art = home_art()
     html = HOME_TEMPLATE.read_text()
     for placeholder, value in (("__NAV__", nav_html(None)),
                                ("__BANNERS__", home_banner_html(boards)),
@@ -1004,6 +1088,18 @@ def write_home(built):
                                ("__COUNT__", count),
                                ("__UPDATED__", updated_line(when)),
                                ("__SITE__", SITE),
+                               ("__THEME__", theme_attr()),
+                               # The hero's own art, from HOME_ART rather than
+                               # a board file: the front door belongs to no
+                               # board, so a season has to dress it from here.
+                               ("__FIELD_TONE__", str(art.get("field_tone", "purple"))),
+                               ("__FALL__", str(art.get("fall", "mark"))),
+                               ("__FALL_TONE__", str(art.get("fall_tone", "purple"))),
+                               ("__RAIN__", str(art.get("rain", 2.4))),
+                               ("__CREST__", str(art.get("crest", "mark"))),
+                               ("__CREST_TONE__", str(art.get("crest_tone", "purple"))),
+                               ("__ARTROW__", art_row(
+                                   [tuple(s) for s in art.get("row", [])])),
                                ("__OGURL__", SITE),
                                ("__WORDS__", json.dumps(words).replace("<", "\\u003c"))):
         if placeholder not in html:
