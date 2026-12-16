@@ -56,7 +56,7 @@ if (!window.OXAPP) {
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
-<link rel="stylesheet" href="../site.css?v=dbd2606b41">
+<link rel="stylesheet" href="../site.css?v=6d5ef143fe">
 <style>
 /* Leaderboard page only. Everything shared with the homepage is in
    site.css, linked above. */
@@ -195,6 +195,19 @@ tr.flash td{animation:flashrow 1.8s ease-out}
 
 /* filter chips under the bar */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+/* The same wide-and-short viewport site.css sizes the hero for, carried on
+   through everything between the hero and the first row. Sized from the
+   height for the same reason, and worth the few pixels each: with the hero
+   alone compressed the table still began just under the bottom edge of an
+   open fold, so the page still showed no standings without a scroll. These
+   rules live here rather than in site.css because this page's own stylesheet
+   is loaded after it and would otherwise win. */
+@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+  .main{padding-top:clamp(12px,2vh,24px)}
+  .movers{margin-bottom:10px;padding:9px 12px}
+  .movers ol{gap:4px 18px}
+  .chips{margin-bottom:8px}
+}
 .chip{border:1px solid var(--ox-stroke);background:transparent;color:var(--ox-400);
   font:600 10px var(--ox-mono);letter-spacing:.12em;text-transform:uppercase;
   padding:8px 14px;border-radius:999px;cursor:pointer}
@@ -505,7 +518,7 @@ var SLUG='rumble';
    build rendered it. Both are compared against latest.json so a page served
    from a browser cache can notice that it is the old one. */
 var ASOF='2026-12-16T20:02:57.421000+00:00';
-var BUILD='87e885a228';
+var BUILD='40bc7fa0fa';
 
 var fil=ALL.slice(),sk='r',sd=1,pg=1,ps=25;
 /* Search by real username, without the page holding any real username.
@@ -1037,6 +1050,6 @@ if (window.OXAPP && 'serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../onyx.js?v=dbd2606b41" defer></script>
+<script src="../onyx.js?v=6d5ef143fe" defer></script>
 </body>
 </html>
