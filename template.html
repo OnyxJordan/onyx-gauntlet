@@ -98,6 +98,68 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
   .artrow canvas:nth-child(n+4){display:none}
 }
 
+/* live clock under the boost pill. Two sizes of information in one line: the
+   state in the accent, the time left in mono, because the state is what a
+   player reads at a glance and the digits are what they come back for. */
+.clock{margin:10px 0 0;font:500 12px var(--ox-mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ox-mut)}
+.clock b{font-weight:700;color:var(--ox-200)}
+.clock.hot{color:var(--ox-mint)}
+.clock.hot b{color:var(--ox-mint)}
+/* A boost that is live right now. It pulses, because the whole point is that
+   it is happening while you are looking at it, and stops pulsing for anyone
+   who has asked the system for less motion. */
+@keyframes hotpulse{0%,100%{opacity:1}50%{opacity:.5}}
+.clock.hot i{font-style:normal;animation:hotpulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.clock.hot i{animation:none}}
+
+/* how far through the round we are */
+.prog{display:flex;align-items:center;gap:10px;margin:12px auto 0;
+  width:100%;max-width:420px;
+  font:500 10px var(--ox-mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ox-400)}
+.prog-bar{flex:1;height:3px;background:var(--ox-700);overflow:hidden;border-radius:2px}
+.prog-bar i{display:block;height:100%;width:0;background:var(--ox-purple);
+  transition:width .6s ease}
+
+/* your own row, pinned above the table */
+.me{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:11px 14px;
+  border:1px solid var(--ox-purple);border-radius:12px;
+  background:rgba(var(--ox-accent-rgb),.07)}
+.me-rk{font:900 20px/1 var(--ox-raster);color:var(--ox-white);flex-shrink:0}
+.me-txt{flex:1;font:500 12px/1.5 var(--ox-mono);letter-spacing:.03em;
+  color:var(--ox-body)}
+.me-txt b{color:var(--ox-mint);font-weight:700}
+.me button{flex-shrink:0;border:1px solid var(--ox-stroke);background:transparent;
+  color:var(--ox-200);font:600 10px var(--ox-mono);letter-spacing:.12em;
+  text-transform:uppercase;padding:7px 12px;border-radius:999px;cursor:pointer}
+.me button:hover{border-color:var(--ox-purple);color:var(--ox-white)}
+.me button.x{padding:7px 10px;font-size:13px;letter-spacing:0;line-height:1}
+@media(max-width:520px){
+  .me{flex-wrap:wrap;gap:8px}
+  .me-txt{flex:1 1 100%;order:3}
+}
+/* the row you were sent to, or jumped to */
+@keyframes flashrow{0%,100%{background:transparent}30%{background:rgba(var(--ox-accent-rgb),.22)}}
+tr.flash td{animation:flashrow 1.8s ease-out}
+@media(prefers-reduced-motion:reduce){tr.flash td{animation:none;
+  background:rgba(var(--ox-accent-rgb),.14)}}
+
+/* prize tier dividers inside the table. A hundred paid places is unreadable
+   as one run of numbers: these say where each prize step begins, and the cut
+   line says where the money stops, which is the one boundary every player is
+   actually looking for. */
+tr.band td{padding:0}
+tr.band i{display:flex;align-items:center;gap:10px;padding:9px 14px 7px;
+  font:600 9px var(--ox-mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ox-400);font-style:normal}
+tr.band i::after{content:"";flex:1;height:1px;background:var(--ox-stroke)}
+tr.band.cut i{color:var(--ox-purple)}
+tr.band.cut i::after{background:var(--ox-purple);opacity:.45}
+/* the row the page is tracking, so the bar above and the table agree */
+tr.mine td{background:rgba(var(--ox-accent-rgb),.09)}
+tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
+
 /* tournament terms */
 .terms{max-width:720px;margin:56px auto 0;padding-top:30px;
   border-top:1px solid var(--ox-stroke)}
@@ -200,6 +262,14 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
          so without this line a player who jumps twenty places has no
          way to work out why. -->
     __BOOST__
+    <!-- The live clock. Written by script from exact Eastern instants, so it
+         is empty here and stays empty without JavaScript, where __BOOST__
+         above and the terms below already say everything it would. -->
+    <p class="clock" id="clock" hidden></p>
+    <div class="prog" id="prog" hidden>
+      <div class="prog-bar"><i id="progFill"></i></div>
+      <span id="progTxt"></span>
+    </div>
   </div>
   <div class="wrap">
     <div class="stats">
@@ -228,6 +298,15 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
         <option value="100">100 / page</option>
         <option value="250">250 / page</option>
       </select>
+    </div>
+    <!-- Your own row, kept between visits. What is stored is the digest the
+         rows already carry, never the handle itself, so saving this puts no
+         username anywhere it was not already. -->
+    <div class="me" id="me" hidden>
+      <span class="me-rk" id="meRank"></span>
+      <span class="me-txt" id="meTxt"></span>
+      <button type="button" id="meGo">Jump</button>
+      <button type="button" class="x" id="meOff" aria-label="Stop tracking">&times;</button>
     </div>
     <div class="showing" id="show"></div>
     <div class="board">
@@ -305,6 +384,11 @@ var ABSENT='__ABSENT__';
   el.innerHTML=run;
 })();
 
+/* Round and boost moments, as exact instants worked out in Eastern time at
+   build time. See clock_data() in build.py for why they are not dates. */
+var CLOCK=__CLOCK__;
+var SLUG='__SLUG__';
+
 var fil=ALL.slice(),sk='r',sd=1,pg=1,ps=25;
 /* Search by real username, without the page holding any real username.
    Rows carry a digest of the handle; we hash what is typed the same way and
@@ -350,6 +434,10 @@ document.getElementById('q').addEventListener('input',function(){
     /* A slower hash from an earlier keystroke must not overwrite a newer one. */
     if(n!==SEQ)return;
     if(h!==QK){QK=h;render()}
+    /* Typing a whole handle that is on the board is as clear a statement of
+       "this one is me" as the page will ever get, so it starts tracking.
+       The cross on the bar stops it, and nothing but the digest is kept. */
+    if(h&&ALL.some(function(r){return r.k===h}))trackMe(h);
   });
 });
 document.getElementById('ps').addEventListener('change',function(e){ps=+e.target.value;pg=1;render()});
@@ -412,20 +500,186 @@ function render(){
          not the same as a search that found nobody. */
       : '<tr><td colspan="4"><div class="empty"><b>Standings open soon</b><i>__ROUND__</i></div></td></tr>');
   }else{
-    document.getElementById('tb').innerHTML=sl.map(function(r){
+    /* Tier dividers only make sense down the ladder with nothing filtered
+       out: in any other order or any search they would mark boundaries that
+       are not there. */
+    var bands=(sk==='r'&&sd===1&&fil.length===ALL.length);
+    document.getElementById('tb').innerHTML=sl.map(function(r,i){
+      var out='';
+      if(bands){
+        var at=st+i,prev=at>0?ALL[at-1]:null,next=ALL[at+1];
+        if(prev&&prev.p!==r.p){
+          if(r.p<=0){
+            /* The only line most players are looking for. */
+            out+='<tr class="band cut"><td colspan="4"><i>Prize cut &middot; '
+                 +prev.r+' places paid</i></td></tr>';
+          }else{
+            /* A divider earns its place when it opens a run of equal prizes,
+               or when one place interrupts a run by paying more than both its
+               neighbours. Marking every change instead would put a rule
+               between nearly every row at the top of the ladder, where the
+               Prize column already says they all differ. */
+            var run=1;
+            while(ALL[at+run]&&ALL[at+run].p===r.p)run++;
+            /* More than the place above AND more than the place below: one
+               place interrupting a run, which this round's 25th does for
+               Christmas Day. Testing only the place below would be true at
+               every step of a descending ladder and put a rule under every
+               row at the top. */
+            var bump=prev.p<r.p&&next&&next.p<r.p;
+            if(run>1)out+='<tr class="band"><td colspan="4"><i>'
+                          +r.p.toLocaleString()+' each</i></td></tr>';
+            else if(bump)out+='<tr class="band"><td colspan="4"><i>'
+                          +r.p.toLocaleString()+'</i></td></tr>';
+          }
+        }
+      }
       var cls=r.r<=3?'t'+r.r:'';
+      if(r.r===FLASH)cls+=' flash';
+      if(ME&&r.k===ME)cls+=' mine';
       var pz=r.p>0?'<span class="pz">'+r.p.toLocaleString()+'</span>':'<span class="pz0">&ndash;</span>';
-      return '<tr class="'+cls+'">'
+      return out+'<tr class="'+cls.trim()+'">'
         +'<td><span class="rk">'+r.r+'</span></td>'
         +'<td>'+move(r)+'</td>'
         +'<td><span class="who">'+r.u+'</span></td>'
         +'<td class="prize">'+pz+'</td></tr>';
     }).join('');
+    FLASH=0;
   }
   document.getElementById('pi').textContent='Page '+pg+' of '+tot;
   var b=document.querySelectorAll('.pages button');
   b[0].disabled=pg<=1;b[1].disabled=pg>=tot;
 }
+
+/* ---------------------------------------------------------------- clock */
+/* How long until an instant, in the largest two units that still say
+   something. Days and hours while it is far off, minutes and seconds in the
+   last hour, because "0d 0h" is useless on the day somebody is waiting. */
+function left(ms){
+  if(ms<0)ms=0;
+  var s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),
+      m=Math.floor(s%3600/60),ss=s%60;
+  if(d>0)return d+'d '+h+'h';
+  if(h>0)return h+'h '+m+'m';
+  return m+'m '+ss+'s';
+}
+(function(){
+  var el=document.getElementById('clock'),pr=document.getElementById('prog');
+  if(!el||!CLOCK||!CLOCK.close)return;
+  function tick(){
+    var now=Date.now(),hot=null,next=null;
+    for(var i=0;i<(CLOCK.boosts||[]).length;i++){
+      var b=CLOCK.boosts[i];
+      if(now>=b.from&&now<b.to){hot=b;break}
+      if(now<b.from&&!next)next=b;
+    }
+    el.hidden=false;
+    el.className='clock'+(hot?' hot':'');
+    if(now<CLOCK.open){
+      el.innerHTML='Opens in <b>'+left(CLOCK.open-now)+'</b>';
+    }else if(now>=CLOCK.close){
+      el.innerHTML='<b>Round closed</b>';
+    }else if(hot){
+      /* The one state worth interrupting someone for. */
+      el.innerHTML='<i>&#9679;</i> <b>'+hot.label+' live now</b> &middot; ends in <b>'
+                  +left(hot.to-now)+'</b>';
+    }else{
+      var s='Round ends in <b>'+left(CLOCK.close-now)+'</b>';
+      if(next)s+=' &middot; '+next.label+' in <b>'+left(next.from-now)+'</b>';
+      el.innerHTML=s;
+    }
+    /* progress through the round */
+    if(pr&&now>=CLOCK.open){
+      var span=CLOCK.close-CLOCK.open,
+          pct=Math.max(0,Math.min(100,(now-CLOCK.open)/span*100)),
+          day=Math.min(CLOCK.days,Math.floor((now-CLOCK.open)/86400000)+1);
+      pr.hidden=false;
+      document.getElementById('progFill').style.width=pct.toFixed(1)+'%';
+      document.getElementById('progTxt').textContent=
+        now>=CLOCK.close?'Complete':'Day '+day+' of '+CLOCK.days;
+    }
+  }
+  tick();
+  setInterval(tick,1000);
+})();
+
+/* ------------------------------------------------------------- track me */
+/* The key holds a digest, never a handle. It is the same digest the rows on
+   this page already carry, so keeping it stores nothing new about anyone,
+   and it is per board because a player can sit in both. */
+var MEKEY='onyx-me:'+SLUG,ME='';
+function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function recall(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+
+/* How far to the next better prize, counted in places rather than in stake.
+   The board never publishes what anyone staked, so "three places away" is the
+   only honest form of this, and it is the form a player can act on anyway. */
+function climb(row){
+  for(var i=row.r-2;i>=0;i--){
+    if(ALL[i]&&ALL[i].p>row.p){
+      var n=row.r-ALL[i].r;
+      return n+' place'+(n===1?'':'s')+' to <b>'+ALL[i].p.toLocaleString()+'</b>';
+    }
+  }
+  return '';
+}
+function paintMe(){
+  var bar=document.getElementById('me');
+  if(!bar)return;
+  var row=ME?ALL.filter(function(r){return r.k===ME})[0]:null;
+  if(!row){bar.hidden=true;return}
+  bar.hidden=false;
+  document.getElementById('meRank').textContent=row.r;
+  var bits=[];
+  bits.push(row.p>0?'Paying <b>'+row.p.toLocaleString()+'</b>':'Outside the prizes');
+  var c=climb(row); if(c)bits.push(c);
+  if(row.d>0)bits.push('up '+row.d);
+  else if(row.d<0)bits.push('down '+(-row.d));
+  else if(row.d===null||row.d===undefined)bits.push('new this round');
+  document.getElementById('meTxt').innerHTML=bits.join(' &middot; ');
+}
+function trackMe(k){ME=k;store(MEKEY,k||null);paintMe()}
+(function(){
+  var bar=document.getElementById('me');
+  if(!bar)return;
+  ME=recall(MEKEY);
+  document.getElementById('meOff').addEventListener('click',function(){trackMe('')});
+  document.getElementById('meGo').addEventListener('click',function(){
+    var row=ALL.filter(function(r){return r.k===ME})[0];
+    if(row)jumpTo(row.r);
+  });
+  paintMe();
+})();
+
+/* --------------------------------------------------------- jump to rank */
+var FLASH=0;
+function jumpTo(rank){
+  /* Jumping only means anything in rank order with nothing filtered out. */
+  document.getElementById('q').value='';QK='';sk='r';sd=1;
+  pg=Math.max(1,Math.ceil(rank/ps));
+  FLASH=rank;
+  render();
+  var el=document.querySelector('tr.flash')||document.getElementById('tb');
+  if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',
+    behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
+}
+function fromHash(){
+  var m=/^#r=(\d+)$/.exec(location.hash);
+  if(m){jumpTo(Math.max(1,Math.min(ALL.length,+m[1])));return}
+  if(location.hash==='#me'&&ME){
+    var row=ALL.filter(function(r){return r.k===ME})[0];
+    if(row)jumpTo(row.r);
+  }
+}
+window.addEventListener('hashchange',fromHash);
+
+/* Left and right page the board, as long as nobody is typing. */
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName;
+  if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
+  else if(e.key==='ArrowRight'){go(1);e.preventDefault()}
+});
 
 (function(){
   /* The ranks on the board, which is all this page ever says about size.
@@ -438,6 +692,7 @@ function render(){
 })();
 
 render();
+fromHash();
 </script>
 <script src="__UP__onyx.js" defer></script>
 </body>

@@ -893,6 +893,35 @@ def home_art():
     return HOME_ART.get(THEME) or HOME_ART[""]
 
 
+def clock_data(cfg):
+    """The round's moments as UTC milliseconds, for the live clock.
+
+    Every boundary this page cares about is a calendar day in New York: the
+    round opens at midnight Eastern, the boosts run a day each, the round
+    closes at the end of its last day. A browser in Berlin or Los Angeles
+    cannot work those boundaries out from a date string without carrying a
+    timezone database, and getting it wrong by an hour on Christmas Day is the
+    one mistake this feature must not make. So the arithmetic happens here,
+    where zoneinfo is, and the page receives instants it can simply compare
+    against Date.now()."""
+    def ms(day, after=False):
+        when = datetime.datetime.combine(
+            day + datetime.timedelta(days=1 if after else 0),
+            datetime.time.min, EASTERN)
+        return int(when.timestamp() * 1000)
+
+    start = datetime.date.fromisoformat(cfg["start_date"])
+    end = datetime.date.fromisoformat(cfg["end_date"])
+    return json.dumps({
+        "open": ms(start),
+        "close": ms(end, True),
+        "days": (end - start).days + 1,
+        "boosts": [{"from": ms(d), "to": ms(d, True), "mult": m,
+                    "label": f"{m}X", "when": f"{d:%A} {d:%B} {d.day}"}
+                   for d, m in boost_days(cfg)],
+    }, separators=(",", ":"))
+
+
 def ordinal(n):
     """1 -> 1st. The teens are the exception every naive version gets wrong."""
     if 10 <= n % 100 <= 20:
@@ -1005,6 +1034,8 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                ("__POOL__", f"{sum(table):,}"),
                                ("__PRIZE_LIST__", prize_terms(cfg)),
                                ("__PRIZE_NOTE__", prize_note(cfg)),
+                               ("__CLOCK__", clock_data(cfg)),
+                               ("__SLUG__", cfg["slug"]),
                                ("__ABSENT__", cfg.get("absent",
                                    "Players appear after their first round")),
                                ("__DATA__", data)):
