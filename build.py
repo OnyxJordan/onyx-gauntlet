@@ -1083,10 +1083,9 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                ("__UP__", here(cfg)),
                                # Cache identity. __ASSETV__ pins the stylesheet
                                # and script this markup was built against;
-                               # __ASOF__ and __BUILD__ let the page work out,
-                               # against latest.json, that it is the stale copy.
+                               # __ASOF__ lets the page work out, against
+                               # latest.json, that it is the stale copy.
                                ("__ASSETV__", asset_version()),
-                               ("__BUILD__", build_version()),
                                ("__HOST__", site_host()),
                                ("__ASOF__", cfg.get("_data_as_of")
                                 or when.isoformat()),
@@ -1216,11 +1215,12 @@ def write_latest(built):
     out = {b["cfg"]["slug"]: (b["cfg"].get("_data_as_of")
                               or b["when"].isoformat())
            for b in built}
-    # Numbers are not the only thing that goes out of date. A page sitting open
-    # through a deploy, or served from a browser cache afterwards, is running
-    # the old code with no way to know; this is what it compares itself
-    # against. Kept beside the board keys rather than nested under them so a
-    # page built before this existed still reads the stamps it knows.
+    # Which build is published. The pages no longer read this: they used to
+    # offer a refresh when the code behind them moved, and that turned out to
+    # be a notice about our deploys rather than about the standings. It is
+    # kept because it is the only way to ask the published site which build it
+    # is serving without scraping a page, which is worth twenty bytes on a
+    # site whose whole deploy story is a commit.
     out["_build"] = build_version()
     (ROOT / "latest.json").write_text(json.dumps(out, sort_keys=True) + "\n")
     print(f"latest: {', '.join(sorted(k for k in out if k != '_build'))}"

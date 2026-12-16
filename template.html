@@ -499,11 +499,10 @@ var ABSENT='__ABSENT__';
 var CLOCK=__CLOCK__;
 var SLUG='__SLUG__';
 
-/* What this copy of the page is: when its numbers were gathered, and which
-   build rendered it. Both are compared against latest.json so a page served
-   from a browser cache can notice that it is the old one. */
+/* When the numbers on this copy of the page were gathered. Compared against
+   latest.json so a page served from a browser cache can notice that it is
+   the old one. */
 var ASOF='__ASOF__';
-var BUILD='__BUILD__';
 
 var fil=ALL.slice(),sk='r',sd=1,pg=1,ps=25;
 /* Search by real username, without the page holding any real username.
@@ -922,7 +921,7 @@ function ordinalOf(n){
 (function(){
   var t=document.getElementById('toast');
   if(!t||!SLUG)return;
-  var say=t.getElementsByTagName('span')[0],off=false;
+  var off=false;
   document.getElementById('toastX').addEventListener('click',function(){
     off=true;t.hidden=true;
   });
@@ -941,15 +940,20 @@ function ordinalOf(n){
       .then(function(r){return r.ok?r.json():null})
       .then(function(j){
         if(!j)return;
-        /* Measured against what this page actually is, not against the first
+        /* Only the standings. This also knew when the page had been built
+           from newer code and said so, and that was a notice about our
+           deploys dressed up as news: somebody reading row 400 does not care
+           which build drew it, and on a day of several deploys it interrupted
+           them repeatedly to say nothing. A page behind on code is picked up
+           silently the next time the numbers move, because the refresh below
+           asks for a URL the browser has not got and brings the new markup
+           and assets with it.
+
+           Measured against what this page actually is, not against the first
            answer we happened to get. Seeding from the first poll made a stale
            page agree with the live one and sit there quietly, which is the
            one case the whole check exists for. */
-        var data=!!(j[SLUG]&&ASOF&&j[SLUG]!==ASOF);
-        var code=!!(j._build&&BUILD&&j._build!==BUILD);
-        if(!data&&!code)return;
-        if(say)say.textContent=data?'New standings published'
-                                    :'A newer version of this page is out';
+        if(!j[SLUG]||!ASOF||j[SLUG]===ASOF)return;
         t.hidden=false;
       })['catch'](function(){});
   }
