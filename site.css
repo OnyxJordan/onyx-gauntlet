@@ -266,6 +266,7 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
   .hero-round{margin-bottom:0}
   .stat{padding:clamp(9px,1.7vh,18px) clamp(8px,2vw,22px)}
   .stat b{font-size:clamp(19px,3.4vh,32px);margin-bottom:4px}
+  .stamp{margin-bottom:9px}
 }
 
 @media (prefers-reduced-motion:reduce){.marq>div{animation:none}}

@@ -49,6 +49,11 @@ if (!window.OXAPP) {
 <style>
 /* Homepage only. Everything shared with the board pages is in site.css. */
 .main{padding:clamp(26px,4vw,44px) 0 clamp(50px,8vw,90px)}
+/* Matches the board pages: on a wide, short screen the space above the cards
+   is measured from the height, so an open fold shows both of them whole. */
+@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+  .main{padding-top:clamp(12px,2vh,24px)}
+}
 
 /* one card per board */
 /* 300 rather than 320, which is not a taste change: an open fold leaves 635
