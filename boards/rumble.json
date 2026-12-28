@@ -88,5 +88,7 @@
   "excluded": [],
   "_final_comment": "Set true for the closing update. Changes the hero line to 'Final Standings as of'.",
   "final": false,
-  "_boosts_comment": "Days whose stake counts more, each a calendar day Eastern. The query and the hero line are both built from this list, so they cannot disagree. A day may appear once only. Empty or absent means no boost. Changing it means re-pasting that board's standings query into the Retool workflow."
+  "_boosts_comment": "Days whose stake counts more, each a calendar day Eastern. The query and the hero line are both built from this list, so they cannot disagree. A day may appear once only. Empty or absent means no boost. Changing it means re-pasting that board's standings query into the Retool workflow.",
+  "prize_unit": "Rips Cash",
+  "_prize_unit_comment": "Jordan 12/28: the Rumble pays Rips Cash; the page said Onyx Cash."
 }

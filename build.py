@@ -1129,6 +1129,8 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                # places or a different pool than the page pays.
                                ("__PLACES__", str(paid)),
                                ("__POOL__", f"{sum(table):,}"),
+                               # what the prizes are paid in (Jordan 12/28: the Rumble pays Rips Cash, not Onyx Cash)
+                               ("__PRIZE_UNIT__", cfg.get("prize_unit", "Onyx Cash")),
                                ("__PRIZE_LIST__", prize_terms(cfg)),
                                ("__PRIZE_NOTE__", prize_note(cfg)),
                                ("__CLOCK__", clock_data(cfg)),
@@ -1197,7 +1199,7 @@ def board_card(cfg, stats, up=""):
         <p class="bwhen">{round_line(cfg)}</p>
         <p class="bwhat">Ranked by {cfg.get('measure', '')}.</p>
         <div class="bnums">
-          <div><b>{sum(table):,}</b><i>Onyx Cash Prizes</i></div>
+          <div><b>{sum(table):,}</b><i>{cfg.get('prize_unit', 'Onyx Cash')} Prizes</i></div>
           <div><b>{paid}</b><i>Winners</i></div>
           <div><b>{players}</b><i>Players</i></div>
         </div>
@@ -1493,7 +1495,7 @@ def write_home(built):
     # numbers on the cards, and saying "now" would overstate them.
     when = max((b["when"] for b in built), default=datetime.datetime.now(EASTERN))
     words = ["Onyx Leaderboards"] + [c.get("title", c["slug"]) for c in boards] \
-        + [f"{pool:,} Onyx Cash Prizes", "Live Standings"]
+        + [f"{pool:,} in Prizes", "Live Standings"]
 
     art = home_art()
     html = HOME_TEMPLATE.read_text()
