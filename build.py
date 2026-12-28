@@ -945,10 +945,13 @@ HOME_ART = {
 # do not have one: a hidden element in every other round is weight no reader
 # ever sees. The clock script finds it by id, stands it in for the progress
 # bar when it is there, and falls back to the bar when it is not.
-DROP = """    <div class="drop" id="drop" hidden aria-hidden="true">
-      <i class="drop-pole"></i>
-      <i class="drop-base"></i>
-      <i class="drop-ball" id="dropBall"></i>
+DROP = """    <div class="drop" id="drop" hidden>
+      <div class="drop-track" aria-hidden="true">
+        <i class="drop-pole"></i>
+        <i class="drop-base"></i>
+        <i class="drop-ball" id="dropBall"></i>
+      </div>
+      <p class="drop-txt" id="dropTxt"></p>
     </div>"""
 
 

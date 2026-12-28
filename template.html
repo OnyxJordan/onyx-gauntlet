@@ -146,32 +146,62 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
    progress bar rather than sitting beside it: two readings of the same number
    in the same breath is one too many.
 
-   The ball travels the whole round, not the last minute. The round ends at
-   midnight on the 31st, so the thing a ball dropping to the floor means and
-   the thing the progress bar meant are the same fact, which is what makes the
-   substitution honest rather than decorative. */
-.drop{position:relative;width:38px;height:92px;margin:14px auto 0}
-.drop i{position:absolute;display:block}
-.drop-pole{top:2px;bottom:9px;left:50%;width:2px;margin-left:-1px;
-  background:linear-gradient(var(--ox-stroke),var(--ox-600))}
-.drop-base{bottom:0;left:50%;width:30px;height:3px;margin-left:-15px;
-  border-radius:2px;background:var(--ox-600)}
-.drop-ball{left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;
-  background:radial-gradient(circle at 34% 30%,#fff 0%,var(--ox-lilac) 28%,
-    var(--ox-purple) 70%,var(--ox-purple-d) 100%);
-  box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55);
-  top:0;transition:top 1s linear}
-/* Landed: the ball sits on the base and the glow opens out once. A page left
-   open through midnight should mark the moment rather than quietly stop. */
-.drop.landed .drop-ball{animation:dropland 1.6s ease-out}
-@keyframes dropland{
-  0%{box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55)}
-  30%{box-shadow:0 0 46px 10px rgba(var(--ox-accent-rgb),.75)}
-  100%{box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55)}
-}
+   Sized to be the thing you look at. The first pass was a twenty pixel dot
+   that read as a bullet point next to the headline; this is a drop you can
+   see from across a room, which is what a ball drop is for.
+
+   It is never a dead ornament. The ball is raised for most of the round and
+   only travels on the last day, so the line underneath always says what it
+   is waiting for, and says Happy New Year once it has landed. */
+.drop{display:flex;flex-direction:column;align-items:center;gap:12px;
+  margin:20px auto 0}
+.drop-track{position:relative;width:58px;height:172px}
+.drop-track i{position:absolute;display:block}
+.drop-pole{top:0;bottom:11px;left:50%;width:3px;margin-left:-1.5px;
+  border-radius:2px;background:linear-gradient(var(--ox-stroke),var(--ox-600))}
+.drop-base{bottom:0;left:50%;width:48px;height:5px;margin-left:-24px;
+  border-radius:3px;background:var(--ox-600);
+  box-shadow:0 0 18px rgba(var(--ox-accent-rgb),.3)}
+.drop-ball{left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;
+  z-index:2;top:0;transition:top 1s linear;
+  background:radial-gradient(circle at 34% 28%,#fff 0%,var(--ox-lilac) 26%,
+    var(--ox-purple) 66%,var(--ox-purple-d) 100%);
+  box-shadow:0 0 26px 4px rgba(var(--ox-accent-rgb),.5),
+             0 0 62px 14px rgba(var(--ox-accent-rgb),.2)}
+/* A ring just off the surface, so the ball reads as lit rather than as a
+   flat circle at the small sizes a phone draws it. */
+.drop-ball::after{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:1px solid rgba(var(--ox-accent-rgb),.3)}
+.drop-txt{margin:0;font:600 10px var(--ox-mono);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ox-400)}
+
+/* The last hour: the ball breathes, because that is the hour anyone watching
+   is actually watching. */
+@keyframes ballpulse{0%,100%{box-shadow:0 0 26px 4px rgba(var(--ox-accent-rgb),.5),
+                                        0 0 62px 14px rgba(var(--ox-accent-rgb),.2)}
+                     50%{box-shadow:0 0 34px 7px rgba(var(--ox-accent-rgb),.72),
+                                    0 0 86px 20px rgba(var(--ox-accent-rgb),.3)}}
+.drop.soon .drop-ball{animation:ballpulse 2.4s ease-in-out infinite}
+
+/* Landed: rings open out of the ball three times and the line turns. A page
+   left open through midnight should mark the moment rather than quietly
+   stopping. */
+.drop.landed .drop-ball::before{content:"";position:absolute;inset:0;
+  border-radius:50%;border:2px solid rgba(var(--ox-accent-rgb),.85);
+  animation:dropring 1.9s ease-out 3}
+@keyframes dropring{from{transform:scale(1);opacity:.9}
+                    to{transform:scale(3.6);opacity:0}}
+.drop.landed .drop-txt{color:var(--ox-lilac)}
+
 @media(prefers-reduced-motion:reduce){
   .drop-ball{transition:none}
-  .drop.landed .drop-ball{animation:none}
+  .drop.soon .drop-ball{animation:none}
+  .drop.landed .drop-ball::before{animation:none;opacity:0}
+}
+/* A phone has the width for it but not the height to spare. */
+@media(max-width:480px){
+  .drop-track{height:138px;width:50px}
+  .drop-ball{width:30px;height:30px;margin-left:-15px}
 }
 
 /* how far through the round we are */
@@ -737,9 +767,15 @@ function left(ms){
 }
 (function(){
   var el=document.getElementById('clock'),pr=document.getElementById('prog'),
-      dr=document.getElementById('drop'),db=document.getElementById('dropBall');
+      dr=document.getElementById('drop'),db=document.getElementById('dropBall'),
+      dx=document.getElementById('dropTxt');
   if(!el||!CLOCK||!CLOCK.close)return;
   if(dr&&!db)dr=null;   /* half a ball is no ball: fall back to the bar */
+  /* The day the ball lands, read off the round's own close rather than
+     written into the page, so a round that moves takes its label with it.
+     One millisecond back, because the close is midnight the next morning. */
+  var DROPDAY=dr?new Date(CLOCK.close-1).toLocaleDateString('en-US',
+      {timeZone:'America/New_York',month:'long',day:'numeric'}):'';
   function tick(){
     var now=Date.now(),hot=null,next=null;
     for(var i=0;i<(CLOCK.boosts||[]).length;i++){
@@ -776,9 +812,15 @@ function left(ms){
           from=Math.max(CLOCK.open,CLOCK.close-DAY),
           dpct=Math.max(0,Math.min(1,(now-from)/(CLOCK.close-from)));
       dr.hidden=false;
-      /* 92 tall, 20 of ball, 3 of base: the travel is what is left. */
-      db.style.top=(dpct*69).toFixed(1)+'px';
-      if(now>=CLOCK.close)dr.className='drop landed';
+      /* Track 172, ball 36, base 5: the travel is what is left of it. The
+         phone rule shrinks the track, so this reads the height rather than
+         trusting the number above. */
+      var trk=dr.firstElementChild,
+          run=(trk?trk.offsetHeight:172)-db.offsetHeight-5;
+      db.style.top=(dpct*run).toFixed(1)+'px';
+      dr.className='drop'+(now>=CLOCK.close?' landed'
+                          :(CLOCK.close-now<=3600000?' soon':''));
+      if(dx)dx.textContent=now>=CLOCK.close?'Happy New Year':('Midnight \u00b7 '+DROPDAY);
       return;
     }
     /* progress through the round */
