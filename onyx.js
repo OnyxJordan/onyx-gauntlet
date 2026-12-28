@@ -609,7 +609,7 @@
   // phone as on a desktop even though the grids differ by a factor of three.
   var GRAV = 54;      // cells per second per second, for shells and sparks
   Art.prototype.launch = function (tx, ty) {
-    if (REDUCED || this.fall.length > 150) return;
+    if (REDUCED || this.fall.length > 420) return;
     var r = Math.random, cols = this.cols, rows = this.rows;
     // Aim somewhere in the upper half by default. A shell that bursts low
     // puts its sparks behind the headline instead of above it.
@@ -639,18 +639,28 @@
   // the vertical component is divided by that or every burst comes out as an
   // upright oval.
   Art.prototype.burst = function (x, y, ti) {
-    var r = Math.random, n = 30 + ((r() * 16) | 0);
-    // A second, slower ring inside the first is what separates a firework from
-    // a starburst: the outside races away while the middle is still filling.
+    var r = Math.random;
+    // Density is the whole thing. Forty sparks spread over ninety cells and
+    // lingering three seconds is not a firework, it is forty dots drifting,
+    // which is exactly what snow looks like, which is what Jordan saw. What
+    // makes a burst read is that a lot of light appears at one point at one
+    // instant, flies out together, and is gone.
+    var n = 86 + ((r() * 34) | 0);
+    // Speeds are a narrow band, not a range. Spread them and the ring smears
+    // into a cloud; keep them close and the sparks stay a shell with an edge,
+    // which is the shape the eye recognises. The inner quarter is genuinely
+    // slower, so the middle is still filling while the edge is racing away.
     var off = r() * 6.283;
     for (var i = 0; i < n; i++) {
-      var a = off + (i / n) * 6.283 + (r() - 0.5) * 0.18;
-      var inner = i % 3 === 0;
-      var s = (inner ? 16 + r() * 10 : 30 + r() * 22);
+      var a = off + (i / n) * 6.283 + (r() - 0.5) * 0.1;
+      var inner = i % 4 === 0;
+      var s = (inner ? 15 + r() * 5 : 36 + r() * 8);
       this.fall.push({
         fw: 1, k: 1, x: x, y: y,
         vx: Math.cos(a) * s, vy: Math.sin(a) * s / 1.6,
-        ti: ti, age: 0, life: (inner ? 1.2 : 1.7) + r() * 1.0
+        // Short. A spark that hangs for three seconds has stopped being an
+        // explosion and started being weather.
+        ti: ti, age: 0, life: (inner ? 0.75 : 0.95) + r() * 0.45
       });
     }
   };
@@ -811,7 +821,7 @@
           // radius of a burst as much as the speed does. At 0.2 a spark
           // covered about six tenths of its speed in cells, and every burst
           // came out the size of a thumbprint on a grid 229 cells wide.
-          if (lf.k) { var dg = Math.pow(0.42, ds); lf.vx *= dg; lf.vy *= dg; }
+          if (lf.k) { var dg = Math.pow(0.3, ds); lf.vx *= dg; lf.vy *= dg; }
           lf.x += lf.vx * ds; lf.y += lf.vy * ds;
           // The shell bursts at the top of its arc, where it stops climbing.
           if (!lf.k && (lf.vy >= -3 || lf.age >= lf.life)) {
@@ -830,14 +840,25 @@
           // second lands on a different cell each time. At 0.022 it did not:
           // every sample rounded to the cell the head was already on, and the
           // whole burst read as a scatter of dots instead of radial streaks.
-          var tn2 = lf.k ? 3 : 4, tg = bkOf(lf.ti);
+          // Five samples at 0.05s is about eleven cells of streak at burst
+          // speed. A spark drawn as one cell is a speck; drawn as a ray
+          // pointing away from a common centre it is unmistakably a firework,
+          // and it is the rays, not the dots, that the eye reads.
+          var tn2 = lf.k ? 5 : 4, tg = bkOf(lf.ti);
           for (var ti3 = 0; ti3 < tn2; ti3++) {
-            var tf = 1 - ti3 / tn2, step = ti3 * (lf.k ? 0.055 : 0.019);
+            var tf = 1 - ti3 / tn2, step = ti3 * (lf.k ? 0.05 : 0.019);
             var cx2 = Math.round(lf.x - lf.vx * step);
             var cy2 = Math.round(lf.y - lf.vy * step);
             if (cx2 < 0 || cy2 < 0 || cx2 >= cols || cy2 >= rows) continue;
-            var fv = fa * tf * tf;
-            if (fv < 0.09) continue;
+            // Linear along the trail, not squared: squared put four cells in
+            // five down in the bottom two buckets, so a burst that was dense
+            // in cells was still faint in light. And the same brightness floor
+            // the leaf path uses, for the same reason it exists there: below
+            // it a lit cell reads as dirt on the texture rather than as a
+            // spark above it.
+            var fv = fa * tf;
+            if (fv < 0.06) continue;
+            fv = 0.42 + 0.58 * fv;
             tg[Math.min(7, Math.floor(fv * 8))]
               .push(RAMP.charAt(1 + Math.floor(fv * (L - 1))), cx2, cy2);
           }

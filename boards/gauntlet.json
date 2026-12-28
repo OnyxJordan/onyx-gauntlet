@@ -16,7 +16,7 @@
   "art": {
     "fall": "firework",
     "fall_tone": "gold",
-    "rain": 0.75,
+    "rain": 1.0,
     "field_tone": "purple",
     "crest_tone": "lilac",
     "crest": "firework",
@@ -42,7 +42,7 @@
         "purple"
       ]
     ],
-    "fall_tones": "gold,lilac,silver,purple"
+    "fall_tones": "gold,gold,lilac,silver"
   },
   "_banners_comment": "Promo creatives shown above the table, in order. Paths are relative to the site root; build.py makes them relative to the page. 645x268, and the slot holds that aspect whatever the file is, so a creative at another size letterboxes rather than breaking the layout. Empty means none: the row collapses here and on the homepage. Jordan 12/9: the round creatives run in the Onyx app, not on this site, so this stays empty unless he asks for one here. The files stay in art/ either way.",
   "banners": [],

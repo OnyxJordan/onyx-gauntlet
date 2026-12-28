@@ -111,7 +111,7 @@
    the opposite: a second of light in one part of the hero, then nothing there
    for ten. At the veil's opacity it read as dust. It is held just under full
    so the white headline still wins where they overlap. */
-:root[data-theme="newyear"] .hero-fall{opacity:.82}
+:root[data-theme="newyear"] .hero-fall{opacity:.88}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* A class that sets display beats the hidden attribute on specificity alone,

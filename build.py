@@ -932,7 +932,7 @@ HOME_ART = {
                           ["snowflake", "snow"], ["gift", "gold"],
                           ["tree", "holly"]]},
     "newyear": {"fall": "firework", "fall_tone": "gold",
-                "fall_tones": "gold,lilac,silver,purple", "rain": 0.75,
+                "fall_tones": "gold,gold,lilac,silver", "rain": 1.0,
                 "field_tone": "purple", "crest": "firework",
                 "crest_tone": "lilac",
                 "row": [["firework", "purple"], ["sparkle", "gold"],
