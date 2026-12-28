@@ -422,7 +422,7 @@ __DROP__
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b id="sPlayers">0</b><i>Players</i></div>
-      <div class="stat"><b id="sPool">0</b><i>Onyx Cash Prizes</i></div>
+      <div class="stat"><b id="sPool">0</b><i>__PRIZE_UNIT__ Prizes</i></div>
       <div class="stat"><b class="live" id="sPaid">0</b><i>Winners</i></div>
     </div>
   </div>
@@ -503,7 +503,7 @@ __DROP__
         <li>The __TITLE__ runs __ROUND__, inclusive, Eastern time.</li>
         <li>Players are ranked by __MEASURE__ during that window.__BOOST_TERM____SWEEPS__
             Where two players are level, the one with more __UNIT__ ranks higher.</li>
-        <li>The top __PLACES__ places share __POOL__ in Onyx Cash prizes, awarded as
+        <li>The top __PLACES__ places share __POOL__ in __PRIZE_UNIT__ prizes, awarded as
             shown in the Prize column:
           <ul class="ladder">
           __PRIZE_LIST__
@@ -548,7 +548,7 @@ var ABSENT='__ABSENT__';
   if(!el)return;
   /* __POOL__ and __PLACES__ are filled from round.json at build time, so the
      marquee cannot promise a pool or a place count the board does not pay. */
-  var words=['__TITLE__','Live Standings','__POOL__ Onyx Cash Prizes','Top __PLACES__ Win','__RANKED_BY__'];
+  var words=['__TITLE__','Live Standings','__POOL__ __PRIZE_UNIT__ Prizes','Top __PLACES__ Win','__RANKED_BY__'];
   var run='';
   for(var k=0;k<2;k++){
     run+='<span>';
@@ -998,7 +998,7 @@ function drawSpark(h){
     if(!row)return;
     var url=location.origin+location.pathname+'#r='+row.r,
         txt=ordinalOf(row.r)+' in the __TITLE__'
-            +(row.p>0?', paying '+row.p.toLocaleString()+' Onyx Cash':'');
+            +(row.p>0?', paying '+row.p.toLocaleString()+' __PRIZE_UNIT__':'');
     if(navigator.share){navigator.share({title:'__TITLE__',text:txt,url:url})
       ['catch'](function(){})}
     else if(navigator.clipboard){

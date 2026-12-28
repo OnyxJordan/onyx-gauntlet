@@ -56,7 +56,7 @@ if (!window.OXAPP) {
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
-<link rel="stylesheet" href="../site.css?v=dfa4662faf">
+<link rel="stylesheet" href="../site.css?v=33b9a05c5b">
 <style>
 /* Leaderboard page only. Everything shared with the homepage is in
    site.css, linked above. */
@@ -438,7 +438,7 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b id="sPlayers">0</b><i>Players</i></div>
-      <div class="stat"><b id="sPool">0</b><i>Onyx Cash Prizes</i></div>
+      <div class="stat"><b id="sPool">0</b><i>Rips Cash Prizes</i></div>
       <div class="stat"><b class="live" id="sPaid">0</b><i>Winners</i></div>
     </div>
   </div>
@@ -523,7 +523,7 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
         <li>The Rips Rumble runs December 28 to 31, 2026, inclusive, Eastern time.</li>
         <li>Players are ranked by total amount staked on Rips packs during that window. Stake placed on Thursday December 31 counts 2X toward the ranking.
             Where two players are level, the one with more packs ranks higher.</li>
-        <li>The top 10 places share 5,027 in Onyx Cash prizes, awarded as
+        <li>The top 10 places share 5,027 in Rips Cash prizes, awarded as
             shown in the Prize column:
           <ul class="ladder">
           <li><b>1st</b> 2,027</li>
@@ -577,7 +577,7 @@ var ABSENT='Players appear after their first Rips pack';
   if(!el)return;
   /* 5,027 and 10 are filled from round.json at build time, so the
      marquee cannot promise a pool or a place count the board does not pay. */
-  var words=['Rips Rumble','Live Standings','5,027 Onyx Cash Prizes','Top 10 Win','Ranked By Amount Staked On Packs'];
+  var words=['Rips Rumble','Live Standings','5,027 Rips Cash Prizes','Top 10 Win','Ranked By Amount Staked On Packs'];
   var run='';
   for(var k=0;k<2;k++){
     run+='<span>';
@@ -1027,7 +1027,7 @@ function drawSpark(h){
     if(!row)return;
     var url=location.origin+location.pathname+'#r='+row.r,
         txt=ordinalOf(row.r)+' in the Rips Rumble'
-            +(row.p>0?', paying '+row.p.toLocaleString()+' Onyx Cash':'');
+            +(row.p>0?', paying '+row.p.toLocaleString()+' Rips Cash':'');
     if(navigator.share){navigator.share({title:'Rips Rumble',text:txt,url:url})
       ['catch'](function(){})}
     else if(navigator.clipboard){
@@ -1165,6 +1165,6 @@ if (window.OXAPP && 'serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../onyx.js?v=dfa4662faf" defer></script>
+<script src="../onyx.js?v=33b9a05c5b" defer></script>
 </body>
 </html>
