@@ -509,6 +509,18 @@
     // its square, so narrowing it would squash the logo.
     this.portrait = this.fallShapes.every(function (s) { return s.indexOf('card') === 0; });
     this.fallTone = TONES[cv.dataset.oxFallTone] || TONES.purple;
+    // data-ox-fall="firework" is not a shape that falls, it is a different
+    // physics. Confetti drifts down; a firework goes UP, and that is the whole
+    // difference between a New Year page and a snow globe. A shell climbs from
+    // below the canvas, arcs toward whatever the pointer is nearest, and bursts
+    // at the top of its arc into sparks that fly out, slow, and fall.
+    this.fw = this.fallShapes[0] === 'firework';
+    // Bursts come in more than one colour, so the palette is a list and each
+    // shell picks one. A single colour repeating reads as a loop; this is the
+    // same reasoning as the comma separated shape list above.
+    this.fallTones = (cv.dataset.oxFallTones || '').split(',')
+      .map(function (s) { return TONES[s.trim()]; }).filter(Boolean);
+    if (!this.fallTones.length) this.fallTones = [this.fallTone];
     // data-ox-rain="1.6": that many a second drift in from above the canvas
     // whether or not anyone is pointing at it, so the page rains on its own
     // and the pointer trail is an extra rather than the only way to see any.
@@ -543,7 +555,15 @@
           self.pvy = Math.max(-140, Math.min(140, ivy));
         }
         self.pt = nw; self.ptx = self.tx; self.pty = self.ty;
-        if (nw - self.lastSpawn > 26) {
+        if (self.fw) {
+          // A shell takes about a second to climb, so firing one per frame
+          // would put fifty in the air for one sweep of the hand. Far enough
+          // apart that each one is watchable, and a press always fires.
+          if (e.type === 'pointerdown' || nw - self.lastSpawn > 420) {
+            self.lastSpawn = nw;
+            self.launch(self.tx, self.ty);
+          }
+        } else if (nw - self.lastSpawn > 26) {
           self.lastSpawn = nw;
           self.shed(self.tx, self.ty);
           // a fast drag lays down a denser trail, so the cascade keeps up
@@ -582,6 +602,57 @@
     this.mask = a; this.mw = mw; this.mh = mh;
     this.w = w; this.h = h;
     return true;
+  };
+  // ── fireworks ────────────────────────────────────────────────
+  // A shell, fired from below the bottom edge toward (tx, ty). Everything is
+  // in grid cells per second, so it climbs at the same apparent speed on a
+  // phone as on a desktop even though the grids differ by a factor of three.
+  var GRAV = 54;      // cells per second per second, for shells and sparks
+  Art.prototype.launch = function (tx, ty) {
+    if (REDUCED || this.fall.length > 150) return;
+    var r = Math.random, cols = this.cols, rows = this.rows;
+    // Aim somewhere in the upper half by default. A shell that bursts low
+    // puts its sparks behind the headline instead of above it.
+    if (tx === undefined || tx < -1e3) {
+      tx = cols * (0.12 + r() * 0.76);
+      ty = rows * (0.12 + r() * 0.34);
+    } else {
+      tx += (r() - 0.5) * cols * 0.1;
+      ty += (r() - 0.5) * rows * 0.14;
+    }
+    ty = Math.max(rows * 0.08, Math.min(rows * 0.82, ty));
+    var y0 = rows + 2, rise = Math.max(4, y0 - ty);
+    // The speed that just reaches the target height under gravity, so the
+    // burst happens where it was aimed rather than wherever the shell ran out.
+    var v = Math.sqrt(2 * GRAV * rise), ttop = v / GRAV;
+    // Launch from under the target rather than from a random corner: a shell
+    // crossing the whole width to reach the pointer reads as a thrown object.
+    var x0 = Math.max(0, Math.min(cols, tx + (r() - 0.5) * cols * 0.22));
+    this.fall.push({
+      fw: 1, k: 0, x: x0, y: y0, vx: (tx - x0) / ttop, vy: -v,
+      ti: (r() * this.fallTones.length) | 0,
+      age: 0, life: ttop + 0.4
+    });
+  };
+  // The burst. Sparks fly out on a circle in SCREEN space, which is not a
+  // circle in grid space: a cell is about 1.6 times taller than it is wide, so
+  // the vertical component is divided by that or every burst comes out as an
+  // upright oval.
+  Art.prototype.burst = function (x, y, ti) {
+    var r = Math.random, n = 30 + ((r() * 16) | 0);
+    // A second, slower ring inside the first is what separates a firework from
+    // a starburst: the outside races away while the middle is still filling.
+    var off = r() * 6.283;
+    for (var i = 0; i < n; i++) {
+      var a = off + (i / n) * 6.283 + (r() - 0.5) * 0.18;
+      var inner = i % 3 === 0;
+      var s = (inner ? 16 + r() * 10 : 30 + r() * 22);
+      this.fall.push({
+        fw: 1, k: 1, x: x, y: y,
+        vx: Math.cos(a) * s, vy: Math.sin(a) * s / 1.6,
+        ti: ti, age: 0, life: (inner ? 1.2 : 1.7) + r() * 1.0
+      });
+    }
   };
   // One leaf, dropped at the pointer. Everything is in grid cells per second,
   // so a leaf falls at the same apparent speed whatever the cell size.
@@ -646,7 +717,11 @@
     this.lastRain = now;
     while (this.owed >= 1) {
       this.owed -= 1;
-      this.shed(Math.random() * this.cols, -9, true);
+      // Fireworks go off near the pointer when there is one, because that is
+      // what the pointer is for here, and at random when there is not: most
+      // visitors are on a phone and will never have one.
+      if (this.fw) this.launch(this.tx, this.ty);
+      else this.shed(Math.random() * this.cols, -9, true);
     }
   };
   Art.prototype.at = function (x, y) {
@@ -710,13 +785,64 @@
     // Advanced and drawn into their own buckets so they can carry a warmer
     // colour than the shape behind them, but through the same ramp and the
     // same grid, so they read as part of the art rather than sprites on top.
-    var lb = null;
+    var lb = null, lbT = null;
     if (this.fall.length) {
       var ds = dt / 1000;
-      lb = [[], [], [], [], [], [], [], []];
+      // One set of eight brightness buckets per colour, rather than one set
+      // overall: a burst picks its colour per shell, and the whole point of
+      // the ramp is that everything in a bucket is drawn in one fillStyle.
+      lbT = [];
+      var bkOf = function (ti) {
+        return lbT[ti] || (lbT[ti] = [[], [], [], [], [], [], [], []]);
+      };
+      lb = bkOf(0);
       for (var li = this.fall.length - 1; li >= 0; li--) {
         var lf = this.fall[li];
         lf.age += ds;
+
+        // A firework is not a leaf and shares none of the code below: no
+        // terminal velocity, no sway, no tumbling silhouette. It is a point of
+        // light with a trail, which is all a spark ever is.
+        if (lf.fw) {
+          // Sparks are light, so they hang: gravity bites them at about half
+          // the rate it pulls the shell down.
+          lf.vy += GRAV * ds * (lf.k ? 0.5 : 1);
+          // How far a spark gets is speed / -ln(drag), so drag sets the
+          // radius of a burst as much as the speed does. At 0.2 a spark
+          // covered about six tenths of its speed in cells, and every burst
+          // came out the size of a thumbprint on a grid 229 cells wide.
+          if (lf.k) { var dg = Math.pow(0.42, ds); lf.vx *= dg; lf.vy *= dg; }
+          lf.x += lf.vx * ds; lf.y += lf.vy * ds;
+          // The shell bursts at the top of its arc, where it stops climbing.
+          if (!lf.k && (lf.vy >= -3 || lf.age >= lf.life)) {
+            if (lf.y > -2) this.burst(lf.x, lf.y, lf.ti);
+            this.fall.splice(li, 1); continue;
+          }
+          if (lf.age > lf.life || lf.y > rows + 4) { this.fall.splice(li, 1); continue; }
+          // Sparks fade over their whole life; a shell stays lit until it goes.
+          var fa = lf.k ? Math.min(1, lf.age / 0.05)
+                          * Math.min(1, (lf.life - lf.age) / (lf.life * 0.62))
+                        : 1;
+          // The trail is what makes a moving dot read as a spark rather than
+          // as dust: a few cells back along its own velocity, dimming.
+          // The trail is sampled in SECONDS back along the velocity, so the
+          // step has to be big enough that a spark moving at twenty cells a
+          // second lands on a different cell each time. At 0.022 it did not:
+          // every sample rounded to the cell the head was already on, and the
+          // whole burst read as a scatter of dots instead of radial streaks.
+          var tn2 = lf.k ? 3 : 4, tg = bkOf(lf.ti);
+          for (var ti3 = 0; ti3 < tn2; ti3++) {
+            var tf = 1 - ti3 / tn2, step = ti3 * (lf.k ? 0.055 : 0.019);
+            var cx2 = Math.round(lf.x - lf.vx * step);
+            var cy2 = Math.round(lf.y - lf.vy * step);
+            if (cx2 < 0 || cy2 < 0 || cx2 >= cols || cy2 >= rows) continue;
+            var fv = fa * tf * tf;
+            if (fv < 0.09) continue;
+            tg[Math.min(7, Math.floor(fv * 8))]
+              .push(RAMP.charAt(1 + Math.floor(fv * (L - 1))), cx2, cy2);
+          }
+          continue;
+        }
 
         // The pointer shoves leaves out of its way and drags them round it, so
         // moving through the cascade parts it instead of passing through. The
@@ -786,12 +912,15 @@
       c.fillStyle = 'rgba(' + tn[0] + ',' + tn[1] + ',' + tn[2] + ',' + ((bi + 1) / 8).toFixed(3) + ')';
       for (var j = 0; j < arr.length; j += 3) c.fillText(arr[j], arr[j + 1] * this.cw, arr[j + 2] * this.ch);
     }
-    if (lb) {
-      var ln = this.fallTone;
-      for (var bl = 0; bl < 8; bl++) {
-        var la2 = lb[bl]; if (!la2.length) continue;
-        c.fillStyle = 'rgba(' + ln[0] + ',' + ln[1] + ',' + ln[2] + ',' + ((bl + 1) / 8).toFixed(3) + ')';
-        for (var jl = 0; jl < la2.length; jl += 3) c.fillText(la2[jl], la2[jl + 1] * this.cw, la2[jl + 2] * this.ch);
+    if (lbT) {
+      for (var tg2 = 0; tg2 < lbT.length; tg2++) {
+        var grp = lbT[tg2]; if (!grp) continue;
+        var ln = this.fallTones[tg2] || this.fallTone;
+        for (var bl = 0; bl < 8; bl++) {
+          var la2 = grp[bl]; if (!la2.length) continue;
+          c.fillStyle = 'rgba(' + ln[0] + ',' + ln[1] + ',' + ln[2] + ',' + ((bl + 1) / 8).toFixed(3) + ')';
+          for (var jl = 0; jl < la2.length; jl += 3) c.fillText(la2[jl], la2[jl + 1] * this.cw, la2[jl + 2] * this.ch);
+        }
       }
     }
   };

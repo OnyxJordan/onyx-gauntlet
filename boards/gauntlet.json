@@ -14,9 +14,9 @@
   "ranked_by": "Ranked By Total Onyx Cash Staked",
   "_art_comment": "The raster art. 'fall' is the shape that drifts past the headline, 'rain' how many a second arrive from above on their own (0 = only the pointer sheds them), 'crest' the pair flanking the headline, 'row' the strip above the terms as [shape, tone] pairs.",
   "art": {
-    "fall": "sparkle",
+    "fall": "firework",
     "fall_tone": "gold",
-    "rain": 1.3,
+    "rain": 0.75,
     "field_tone": "purple",
     "crest_tone": "lilac",
     "crest": "firework",
@@ -41,7 +41,8 @@
         "firework",
         "purple"
       ]
-    ]
+    ],
+    "fall_tones": "gold,lilac,silver,purple"
   },
   "_banners_comment": "Promo creatives shown above the table, in order. Paths are relative to the site root; build.py makes them relative to the page. 645x268, and the slot holds that aspect whatever the file is, so a creative at another size letterboxes rather than breaking the layout. Empty means none: the row collapses here and on the homepage. Jordan 12/9: the round creatives run in the Onyx app, not on this site, so this stays empty unless he asks for one here. The files stay in art/ either way.",
   "banners": [],

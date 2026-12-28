@@ -15,9 +15,9 @@
   "ranked_by": "Ranked By Amount Staked On Packs",
   "_art_comment": "Rips rains cards instead of leaves, because the board is about ripping packs. 'rain' means they keep coming without anyone touching the page; the pointer still sheds a trail on top of that. The cards are plain trading cards drawn by the raster engine, not any publisher's artwork or trade dress.",
   "art": {
-    "fall": "sparkle",
-    "fall_tone": "silver",
-    "rain": 1.3,
+    "fall": "firework",
+    "fall_tone": "lilac",
+    "rain": 0.75,
     "field_tone": "purple",
     "crest_tone": "gold",
     "crest": "firework",
@@ -42,7 +42,8 @@
         "sparkle",
         "silver"
       ]
-    ]
+    ],
+    "fall_tones": "lilac,gold,purple,silver"
   },
   "_banners_comment": "See the Gauntlet board file. Empty on purpose: the round creatives run in the Onyx app, not on this site (Jordan 12/9).",
   "banners": [],
