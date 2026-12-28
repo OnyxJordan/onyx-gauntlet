@@ -286,7 +286,7 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
    was designed with, and below 600px so a phone does: this is for the shape
    in between, which is a fold, a small tablet in landscape, or a phone turned
    sideways. */
-@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+@media (min-width:600px) and (max-width:1150px) and (max-height:920px){
   /* The header and the marquee are chrome, and on a screen this short they
      were charging a phone's worth of height for it. */
   .head-in{height:52px}
@@ -326,7 +326,7 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
    together rather than keeping the ones that would restyle the strip into a
    full-width column with nothing beside it, so it lands on the trimmed hero
    above instead of on a broken one. */
-@media (min-width:600px) and (max-width:1100px) and (max-height:920px){
+@media (min-width:600px) and (max-width:1150px) and (max-height:920px){
   .hero:has(.stats){display:grid;
     grid-template-columns:minmax(0,1fr) minmax(170px,auto);
     align-items:center;column-gap:clamp(14px,2.5vw,28px);
@@ -340,13 +340,28 @@ footer p{font:500 10px/1.9 var(--ox-mono);letter-spacing:.1em;text-transform:upp
   .hero:has(.stats) .stat{border-left:0;border-top:1px solid var(--ox-stroke);
     text-align:left;padding:clamp(7px,1.2vh,12px) 14px}
   .hero:has(.stats) .stat:first-child{border-top:0}
+  /* The ball drop has auto side margins, which in a flex column beat
+     align-items and centred it inside a column where everything else is
+     left-aligned: a tall thin thing floating on its own with the title above
+     it and nothing beside it. Pin it to the left edge with the rest of the
+     stack, and take a third off its height, which is the one measurement on
+     this screen that is genuinely scarce. The travel is read off the track's
+     real height every frame, so the ball still lands on the base. */
+  /* Right margin auto, left margin zero: the block is pinned to the left of
+     the column, but its own parts stay centred on each other, so the pole
+     still rises out of the middle of its label rather than out of its M. */
+  .hero:has(.stats) .drop{margin:clamp(4px,0.9vh,12px) auto 0 0}
+  .hero:has(.stats) .drop-track{height:clamp(78px,15vh,116px);width:44px}
+  .hero:has(.stats) .drop-ball{width:24px;height:24px;margin-left:-12px}
+  .hero:has(.stats) .drop-base{width:34px;margin-left:-17px}
+  .hero:has(.stats) .drop-txt{font-size:9px;letter-spacing:.12em}
 }
 
 /* Installed, there is no address bar and no browser toolbar, so the same
    screen has roughly a hundred more pixels of page. Give a little of it back
    to the hero rather than leaving it compressed as though the chrome were
    still there. */
-@media (display-mode:standalone) and (min-width:600px) and (max-width:1100px) and (max-height:920px){
+@media (display-mode:standalone) and (min-width:600px) and (max-width:1150px) and (max-height:920px){
   .hero h1{font-size:clamp(28px,6.4vh,54px)}
   .hero-in{gap:clamp(6px,1.4vh,14px)}
 }
