@@ -141,6 +141,39 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
 .clock.hot i{font-style:normal;animation:hotpulse 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.clock.hot i{animation:none}}
 
+/* The ball drop. Rendered only for the New Year round (build.py fills
+   __DROP__ with nothing otherwise), and when it is here it replaces the
+   progress bar rather than sitting beside it: two readings of the same number
+   in the same breath is one too many.
+
+   The ball travels the whole round, not the last minute. The round ends at
+   midnight on the 31st, so the thing a ball dropping to the floor means and
+   the thing the progress bar meant are the same fact, which is what makes the
+   substitution honest rather than decorative. */
+.drop{position:relative;width:38px;height:92px;margin:14px auto 0}
+.drop i{position:absolute;display:block}
+.drop-pole{top:2px;bottom:9px;left:50%;width:2px;margin-left:-1px;
+  background:linear-gradient(var(--ox-stroke),var(--ox-600))}
+.drop-base{bottom:0;left:50%;width:30px;height:3px;margin-left:-15px;
+  border-radius:2px;background:var(--ox-600)}
+.drop-ball{left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0%,var(--ox-lilac) 28%,
+    var(--ox-purple) 70%,var(--ox-purple-d) 100%);
+  box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55);
+  top:0;transition:top 1s linear}
+/* Landed: the ball sits on the base and the glow opens out once. A page left
+   open through midnight should mark the moment rather than quietly stop. */
+.drop.landed .drop-ball{animation:dropland 1.6s ease-out}
+@keyframes dropland{
+  0%{box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55)}
+  30%{box-shadow:0 0 46px 10px rgba(var(--ox-accent-rgb),.75)}
+  100%{box-shadow:0 0 13px rgba(var(--ox-accent-rgb),.55)}
+}
+@media(prefers-reduced-motion:reduce){
+  .drop-ball{transition:none}
+  .drop.landed .drop-ball{animation:none}
+}
+
 /* how far through the round we are */
 .prog{display:flex;align-items:center;gap:10px;margin:12px auto 0;
   width:100%;max-width:420px;
@@ -350,6 +383,7 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
          is empty here and stays empty without JavaScript, where __BOOST__
          above and the terms below already say everything it would. -->
     <p class="clock" id="clock" hidden></p>
+__DROP__
     <div class="prog" id="prog" hidden>
       <div class="prog-bar"><i id="progFill"></i></div>
       <span id="progTxt"></span>
@@ -657,11 +691,11 @@ function render(){
                Prize column already says they all differ. */
             var run=1;
             while(ALL[at+run]&&ALL[at+run].p===r.p)run++;
-            /* More than the place above AND more than the place below: one
-               place interrupting a run, which this round's 25th does for
-               Christmas Day. Testing only the place below would be true at
-               every step of a descending ladder and put a rule under every
-               row at the top. */
+            /* More than the place above AND more than the place below: a
+               single place interrupting a run, the way a bonus place does
+               when a round gives one (Christmas paid 25th out of turn).
+               Testing only the place below would be true at every step of a
+               descending ladder and put a rule under every row at the top. */
             var bump=prev.p<r.p&&next&&next.p<r.p;
             if(run>1)out+='<tr class="band"><td colspan="4"><i>'
                           +r.p.toLocaleString()+' each</i></td></tr>';
@@ -702,8 +736,10 @@ function left(ms){
   return m+'m '+ss+'s';
 }
 (function(){
-  var el=document.getElementById('clock'),pr=document.getElementById('prog');
+  var el=document.getElementById('clock'),pr=document.getElementById('prog'),
+      dr=document.getElementById('drop'),db=document.getElementById('dropBall');
   if(!el||!CLOCK||!CLOCK.close)return;
+  if(dr&&!db)dr=null;   /* half a ball is no ball: fall back to the bar */
   function tick(){
     var now=Date.now(),hot=null,next=null;
     for(var i=0;i<(CLOCK.boosts||[]).length;i++){
@@ -725,6 +761,25 @@ function left(ms){
       var s='Round ends in <b>'+left(CLOCK.close-now)+'</b>';
       if(next)s+=' &middot; '+next.label+' in <b>'+left(next.from-now)+'</b>';
       el.innerHTML=s;
+    }
+    /* The ball, when this round has one. It stands in for the progress bar,
+       so the bar is left hidden rather than drawn underneath it.
+
+       It descends across the final day, not across the whole round. A real
+       ball is raised hours before midnight and sits there, and spreading the
+       travel over both days put it near the floor by dinner on the 31st,
+       which is the one evening it is supposed to still be up. Over the last
+       day it also moves enough to see: a couple of pixels an hour rather than
+       one, and the last minutes visibly close the gap. */
+    if(dr&&now>=CLOCK.open){
+      var DAY=86400000,
+          from=Math.max(CLOCK.open,CLOCK.close-DAY),
+          dpct=Math.max(0,Math.min(1,(now-from)/(CLOCK.close-from)));
+      dr.hidden=false;
+      /* 92 tall, 20 of ball, 3 of base: the travel is what is left. */
+      db.style.top=(dpct*69).toFixed(1)+'px';
+      if(now>=CLOCK.close)dr.className='drop landed';
+      return;
     }
     /* progress through the round */
     if(pr&&now>=CLOCK.open){

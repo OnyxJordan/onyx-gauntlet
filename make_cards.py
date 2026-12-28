@@ -48,6 +48,11 @@ SKINS = {
          "bg": "#0c0c0c", "grid": "rgba(176,56,249,.055)", "snow": False},
     "christmas": {"mark": "#ff3b4e", "line": "#f5c451", "strap": "#f5c451",
                   "bg": "#0c0c0c", "grid": "rgba(255,59,78,.06)", "snow": True},
+    # New Year keeps the house purple mark and takes gold for the rule and the
+    # strapline, the same places gold goes on the pages themselves.
+    "newyear": {"mark": "#b038f9", "line": "#f5c451", "strap": "#f5c451",
+                "bg": "#0c0c0c", "grid": "rgba(176,56,249,.06)",
+                "snow": False, "bursts": True},
 }
 
 
@@ -76,9 +81,35 @@ def flakes():
     return "".join(out)
 
 
+def bursts():
+    """Fireworks for the New Year card. Same contract as flakes(): fixed
+    positions, because the file is committed and a card that differs on every
+    run makes every rebuild look like a change. Drawn as arms from a gap at
+    the centre, matching the shape the pages fall."""
+    pts = [(150, 120, 46, .5, "#d795ff"), (1050, 150, 54, .45, "#f5c451"),
+           (320, 520, 34, .32, "#f5c451"), (905, 500, 40, .34, "#d795ff"),
+           (640, 86, 26, .28, "#cfd4e0"), (1140, 400, 30, .3, "#d795ff"),
+           (210, 330, 22, .24, "#cfd4e0"), (980, 300, 24, .26, "#f5c451")]
+    out = []
+    for x, y, r, a, col in pts:
+        arms = []
+        for i in range(12):
+            import math
+            ang = math.pi * i / 6
+            inner, outer = r * .24, r * (.7 if i % 2 else .95)
+            arms.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (
+                math.cos(ang) * inner, math.sin(ang) * inner,
+                math.cos(ang) * outer, math.sin(ang) * outer))
+        out.append('<g transform="translate(%d,%d)" stroke="%s" stroke-width="2" '
+                   'stroke-linecap="round" opacity="%s">%s'
+                   '<circle cx="0" cy="0" r="%.1f" fill="%s" stroke="none"/></g>'
+                   % (x, y, col, a, "".join(arms), r * .1, col))
+    return "".join(out)
+
+
 def og_svg():
     s = skin()
-    snow = flakes() if s["snow"] else ""
+    snow = flakes() if s["snow"] else (bursts() if s.get("bursts") else "")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="{s['bg']}"/>
   <g stroke="{s['grid']}" stroke-width="1">

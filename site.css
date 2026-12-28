@@ -86,6 +86,30 @@
    need this; near-white snow on near-black does. */
 :root[data-theme="christmas"] .hero-fall{opacity:.5}
 
+/* New Year. The one season that does not swap the accent: the request was
+   Onyx purple, so --ox-purple and its deep form are left exactly as the house
+   sets them and this block only changes the ground they stand on. The
+   surfaces take a violet cast so purple on them reads as deliberate rather
+   than as the default, and gold arrives for the prizes the way it did at
+   Christmas, since gold says prize in a way purple does not.
+   Deliberately untouched: the seed green and its mint. Up arrows, LIVE NOW
+   and the qualifying marks are green across every season, and a round that
+   turned them gold would be saying "prize" in the places that mean "moving". */
+:root[data-theme="newyear"]{
+  --ox-700:#1a1326; --ox-600:#3a2f52; --ox-stroke:#312748;
+  --ox-body:#c9bedd; --ox-mut:#9a8fb0;
+  /* A touch brighter than the house lilac: body-size accent text sits on the
+     violet surfaces above rather than on flat black, and needs the lift. */
+  --ox-lilac:#e0b6ff;
+}
+:root[data-theme="newyear"] .stat b,
+:root[data-theme="newyear"] .bnums b{color:#f5c451}
+:root[data-theme="newyear"] .head{box-shadow:0 1px 0 rgba(176,56,249,.22)}
+/* The confetti layer is gold and silver on near-black, which carries further
+   than snow did, so it is knocked back further for the same reason: the date
+   line under the headline is letter-spaced mono and reads through the gaps. */
+:root[data-theme="newyear"] .hero-fall{opacity:.42}
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* A class that sets display beats the hidden attribute on specificity alone,
    which silently turns every hidden element into a visible empty one. Anything

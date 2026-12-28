@@ -66,7 +66,11 @@ DEFAULT_BOARDS = ("gauntlet", "rumble")
 # draws card packs while the Gauntlet draws the Onyx mark.
 #   ""           house Onyx: purple, lilac, blue on black
 #   "christmas"  red, holly and gold, with snow (Jordan 12/16, through the 26th)
-THEME = "christmas"
+#   "newyear"    house purple on violet, gold prizes, fireworks and confetti,
+#                and the countdown drawn as a ball drop (Jordan 12/28, for the
+#                30th and 31st). The only theme that keeps the house accent:
+#                it changes the ground, not the purple standing on it.
+THEME = "newyear"
 
 # Where this site is served from. Only the share-card tags need it: an
 # unfurler fetches og:image by itself and has nowhere to resolve a relative
@@ -927,7 +931,29 @@ HOME_ART = {
                   "row": [["tree", "holly"], ["gift", "red"],
                           ["snowflake", "snow"], ["gift", "gold"],
                           ["tree", "holly"]]},
+    "newyear": {"fall": "sparkle", "fall_tone": "gold", "rain": 1.3,
+                "field_tone": "purple", "crest": "firework",
+                "crest_tone": "lilac",
+                "row": [["firework", "purple"], ["sparkle", "gold"],
+                        ["mark", "lilac"], ["sparkle", "silver"],
+                        ["firework", "purple"]]},
 }
+
+
+# The ball drop. Markup rather than a flag because it is three elements and a
+# class, and because the page should carry nothing at all for the seasons that
+# do not have one: a hidden element in every other round is weight no reader
+# ever sees. The clock script finds it by id, stands it in for the progress
+# bar when it is there, and falls back to the bar when it is not.
+DROP = """    <div class="drop" id="drop" hidden aria-hidden="true">
+      <i class="drop-pole"></i>
+      <i class="drop-base"></i>
+      <i class="drop-ball" id="dropBall"></i>
+    </div>"""
+
+
+def drop_html():
+    return DROP if THEME == "newyear" else ""
 
 
 def home_art():
@@ -1101,6 +1127,7 @@ def render(names, cfg, when, deltas=None, template=TEMPLATE, stamp=None):
                                ("__PRIZE_LIST__", prize_terms(cfg)),
                                ("__PRIZE_NOTE__", prize_note(cfg)),
                                ("__CLOCK__", clock_data(cfg)),
+                               ("__DROP__", drop_html()),
                                ("__SLUG__", cfg["slug"]),
                                ("__ABSENT__", cfg.get("absent",
                                    "Players appear after their first round")),
@@ -1351,6 +1378,7 @@ MARK_PATH = ("m39.041 109.178 18.493 9.863-33.972 17.945L0 124.384v-84.11"
 
 
 def write_offline():
+    # New Year keeps the house purple, so only Christmas moves the accent.
     accent = "#ff3b4e" if THEME == "christmas" else "#b038f9"
     (ROOT / "offline.html").write_text(OFFLINE.format(
         theme=theme_attr(), mark=accent, path=MARK_PATH))

@@ -14,32 +14,32 @@
   "ranked_by": "Ranked By Total Onyx Cash Staked",
   "_art_comment": "The raster art. 'fall' is the shape that drifts past the headline, 'rain' how many a second arrive from above on their own (0 = only the pointer sheds them), 'crest' the pair flanking the headline, 'row' the strip above the terms as [shape, tone] pairs.",
   "art": {
-    "fall": "snowflake",
-    "fall_tone": "snow",
-    "rain": 1.1,
-    "field_tone": "red",
-    "crest_tone": "holly",
-    "crest": "tree",
+    "fall": "sparkle",
+    "fall_tone": "gold",
+    "rain": 1.3,
+    "field_tone": "purple",
+    "crest_tone": "lilac",
+    "crest": "firework",
     "row": [
       [
-        "tree",
-        "holly"
+        "firework",
+        "purple"
       ],
       [
-        "gift",
-        "red"
-      ],
-      [
-        "snowflake",
-        "snow"
-      ],
-      [
-        "gift",
+        "sparkle",
         "gold"
       ],
       [
-        "tree",
-        "holly"
+        "mark",
+        "lilac"
+      ],
+      [
+        "sparkle",
+        "silver"
+      ],
+      [
+        "firework",
+        "purple"
       ]
     ]
   },
@@ -52,25 +52,22 @@
   "qualifier": "Sweepstakes play only.",
   "tiebreak": "rounds",
   "_window_comment": "Inclusive YYYY-MM-DD bounds, Eastern. Must match the Custom range you set on the dashboard's Leaderboard tab.",
-  "start_date": "2026-12-16",
-  "end_date": "2026-12-26",
+  "start_date": "2026-12-30",
+  "end_date": "2026-12-31",
   "_prizes_comment": "Keys are a rank ('7') or an inclusive range ('10-20'). 'pool' is a checksum: the build aborts if the ladder does not sum to it. These values mirror PRIZE_TABLE in the dashboard's frontend/utils/format.ts, so change both together.",
   "_cap_comment": "How many ranks the page lists. HARD CAP, same rule as the Rumble: the entry count is not published, so the Players tile is the ranks listed and nothing computes the field.",
   "cap": 1000,
-  "pool": 25000,
+  "pool": 10027,
   "prizes": {
-    "1": 5000,
-    "2": 3000,
-    "3": 2000,
-    "4": 1500,
-    "5": 1000,
-    "6-9": 500,
-    "10-19": 250,
-    "20-24": 125,
-    "25": 1000,
-    "26-34": 125,
-    "35-73": 100,
-    "74-100": 50
+    "1": 2027,
+    "2": 1750,
+    "3": 1250,
+    "4": 750,
+    "5": 500,
+    "6-10": 300,
+    "11-15": 200,
+    "16-20": 150,
+    "21-25": 100
   },
   "_affiliate_comment": "An affiliate is a user whose id owns a Promotion. They belong IN the standings: some of them promote the leaderboard, so excluding the whole group was wrong. Keep this false and take out individuals with 'excluded' below. On the dashboard this is the Affiliates toggle, which should be left on All.",
   "_alias_comment": "The table alias this board's query uses for the rows being counted. Only read when exclude_affiliates is true, to aim the Promotion sub-select at the right column.",
@@ -85,16 +82,5 @@
   "_final_comment": "Set true for the closing update of a round. Changes the hero line to 'Final Standings as of'.",
   "final": false,
   "_boosts_comment": "Days whose stake counts more, each a calendar day Eastern. The query and the hero line are both built from this list, so they cannot disagree. A day may appear once only. Empty or absent means no boost. Changing it means re-pasting that board's standings query into the Retool workflow.",
-  "boosts": [
-    {
-      "date": "2026-12-24",
-      "multiplier": 2
-    },
-    {
-      "date": "2026-12-25",
-      "multiplier": 3
-    }
-  ],
-  "_prize_note_comment": "One line under the prize ladder in the terms, for a place that needs explaining. Empty or absent renders nothing.",
-  "prize_note": "25th place pays 1,000 rather than 125, for Christmas Day."
+  "_prize_note_comment": "One line under the prize ladder in the terms, for a place that needs explaining. Empty or absent renders nothing."
 }

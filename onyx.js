@@ -29,7 +29,12 @@
     // falling flakes separate from the page's own white type instead of
     // reading as stray characters.
     red: [255, 59, 78], holly: [47, 191, 107], pine: [31, 157, 85],
-    gold: [245, 196, 81], snow: [223, 238, 255]
+    gold: [245, 196, 81], snow: [223, 238, 255],
+    // New Year tones. The round is dressed in the house purple rather than a
+    // new accent, so this adds only what purple cannot do on its own: the
+    // gold above, and a cool silver for sparks that would otherwise read as
+    // the page's own white type.
+    silver: [206, 212, 224]
   };
   var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -287,6 +292,45 @@
         }
         c.stroke();
         c.beginPath(); c.arc(0, 0, 0.15, 0, 7); c.fill();
+      });
+    },
+    // A burst, drawn as the shell's trails rather than a star: twelve arms
+    // from a gap at the centre, alternating long and short the way a real
+    // burst does not fall evenly, with a spark left at the end of each long
+    // one. The gap matters. Lines meeting in the middle fill with characters
+    // and read as a blob at the sizes this falls at.
+    firework: function (c) {
+      ball(c, function (c) {
+        c.lineWidth = 0.09;
+        c.beginPath();
+        for (var i = 0; i < 12; i++) {
+          var a = Math.PI * i / 6, dx = Math.cos(a), dy = Math.sin(a);
+          var out = i % 2 ? 0.7 : 0.95;
+          c.moveTo(dx * 0.24, dy * 0.24);
+          c.lineTo(dx * out, dy * out);
+        }
+        c.stroke();
+        for (var k = 0; k < 12; k += 2) {       // sparks on the long arms
+          var b = Math.PI * k / 6;
+          c.beginPath();
+          c.arc(Math.cos(b) * 0.99, Math.sin(b) * 0.99, 0.065, 0, 7);
+          c.fill();
+        }
+        c.beginPath(); c.arc(0, 0, 0.11, 0, 7); c.fill();
+      });
+    },
+    // A four-point twinkle with a pinched waist, for the confetti layer. It
+    // is solid rather than stroked because at a few characters across a
+    // stroked star loses its points and turns into a cross.
+    sparkle: function (c) {
+      ball(c, function (c) {
+        c.beginPath();
+        for (var i = 0; i < 8; i++) {
+          var a = Math.PI * i / 4, r = i % 2 ? 0.18 : 0.96;
+          var x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i) c.lineTo(x, y); else c.moveTo(x, y);
+        }
+        c.closePath(); c.fill();
       });
     },
     tree: function (c) {
