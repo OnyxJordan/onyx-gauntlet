@@ -191,6 +191,102 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
   .clock.final{min-height:68px}
   .clock.final .fin-num{font-size:36px}
 }
+/* ------------------------------------------------- the last ten seconds
+   Lights down, leaderboard gone, everything on the ball, then the payoff.
+
+   A fixed scrim covers the whole document, so it works wherever the page is
+   scrolled; the header is sticky at z-index 50, which is why the scrim sits
+   at 90 rather than somewhere tidy. The hero's own column is then lifted back
+   above it and everything in that column except the count and the ball is
+   faded out.
+
+   Nothing is removed from flow and nothing is repositioned. The enlargement
+   is transform only, and the fade is opacity only, so the hidden headline
+   keeps its space and the ball does not move a pixel on the way into the ten
+   seconds everybody is watching it. The one thing that would have moved it,
+   the payoff line growing the clock's box as it lands, lives in its own fixed
+   layer for exactly that reason. */
+body::after{content:"";position:fixed;inset:0;background:#000;opacity:0;
+  pointer-events:none;z-index:90;transition:opacity 1.2s ease}
+html.blackout body::after{opacity:.975}
+html.blackout .hero-fall{z-index:95}
+html.blackout .hero-in{z-index:100}
+/* The hero clips its children, and the ball is about to be twice its size
+   sitting near the bottom edge of the section. */
+html.blackout .hero{overflow:visible}
+html.blackout .hero-round,html.blackout .hero h1,html.blackout .hero-sub,
+html.blackout .boost,html.blackout .hero-art,html.blackout .marq{
+  opacity:0;transition:opacity 1s ease}
+/* The rigging goes. The pole and the base plate are how the ball gets where
+   it is going, and once the lights are down that is not what anybody is
+   looking at: it is a ball of light. Hiding them also ends a collision that
+   no amount of nudging would clear, because the count scales about its own
+   centre and reached down into the pole on every viewport tested. */
+html.blackout .drop-pole,html.blackout .drop-base{
+  opacity:0;transition:opacity .8s ease}
+/* Scaled AND pulled up. At 2.05 in place the ball ran off the bottom of a
+   900px viewport, which is a poor way to focus attention on it. Transform
+   only, so the column underneath never reflows: the sizes are tiered on
+   viewport HEIGHT rather than set in pixels for the same reason, since
+   font-size would have grown the clock's box and pushed the ball down. */
+/* Explicitly above the fireworks canvas. The column it sits in is already
+   at 100 against the canvas's 95, but the count is the one thing in this
+   scene that must never be rained on, so it says so itself rather than
+   relying on an ancestor's number staying where it is. */
+html.blackout .clock{transform:translateY(-12vh);position:relative;z-index:102}
+html.blackout .nye{z-index:103}
+html.blackout .drop{transform:translateY(-11vh) scale(1.75);
+  transition:transform 1.2s cubic-bezier(.25,.9,.3,1)}
+@media(max-height:790px){
+  html.blackout .clock.final.t10 .fin-num{--fs:2.9}
+  html.blackout .drop{transform:translateY(-11vh) scale(1.45)}
+}
+@media(max-height:670px){
+  html.blackout .clock.final.t10 .fin-num{--fs:2.4}
+  html.blackout .drop{transform:translateY(-11vh) scale(1.28)}
+}
+html.blackout .drop-txt{letter-spacing:.24em}
+/* The count, bigger again now that it has the screen to itself, and the box
+   held at one height so the switch to the payoff does not jolt the ball. */
+html.blackout .clock{min-height:84px;transition:opacity .5s ease}
+/* Brighter at this size. The colour was right and nothing was covering it,
+   but a glyph this large is mostly flat fill, and the cream that punches at
+   a hundred pixels just sits there at three hundred. Near-white core, and a
+   bloom wide enough to belong to it. */
+html.blackout .clock.final.t10 .fin-num{--fs:3.6;color:#fffaf0;
+  text-shadow:0 0 34px rgba(245,196,81,.95),0 0 120px rgba(245,196,81,.55),
+    0 0 14px var(--ox-black)}
+/* The glyph grows about its own centre, so at this size it reaches up
+   through the label sitting four pixels above it. Moved, not spaced: a gap
+   would push the ball down. */
+html.blackout .clock.final .fin-lab{letter-spacing:.52em;
+  transform:translateY(-56px)}
+html.blackout .clock.nye{opacity:0}
+/* The payoff. Fixed, so it owes nothing to the column it sits over. */
+/* Full width and centred text, NOT left:50% with a translate. Fixed with
+   left:50% takes a shrink-to-fit width, so a nowrap headline started at the
+   centre line and ran off the right edge: the transform put it back under
+   the eye but the document was already wider than the window, which is a
+   horizontal scrollbar on every wide viewport at the payoff. */
+.nye{position:fixed;left:0;right:0;top:17%;z-index:101;
+  margin:0;padding:0 14px;text-align:center;pointer-events:none;opacity:0;
+  transition:opacity .6s ease}
+html.blackout .nye{opacity:1}
+.nye b{display:block;font:800 clamp(26px,6.2vw,94px)/1 var(--ox-display);
+  font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;
+  color:#f5c451;white-space:nowrap;
+  text-shadow:0 0 36px rgba(245,196,81,.7),0 0 112px rgba(245,196,81,.38),
+    0 0 14px var(--ox-black);
+  animation:nyepop 1.1s cubic-bezier(.2,.9,.25,1) both}
+@keyframes nyepop{0%{transform:scale(.52);opacity:0}
+  58%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  body::after,html.blackout .hero-round,html.blackout .hero h1,
+  html.blackout .hero-sub,html.blackout .boost,html.blackout .hero-art,
+  html.blackout .marq,html.blackout .drop,.nye{transition:none}
+  .nye b{animation:none}
+}
+
 /* The ball is landing while this runs, so it burns harder as it arrives, and
    it turns gold on the way down: at ten seconds the digits, the sparks and
    the label have all gone gold and a purple ball is the one thing in the
@@ -219,7 +315,12 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
         <i class="drop-ball" id="dropBall"></i>
       </div>
       <p class="drop-txt" id="dropTxt"></p>
-    </div> with nothing otherwise), and when it is here it replaces the
+    </div>
+    <!-- The payoff line, in its own fixed layer rather than in the clock's
+         column. In the column it would expand that column at the exact moment
+         the ball touches down, shoving the ball out from under itself on the
+         one frame everybody is looking at it. Fixed costs nothing in flow. -->
+    <div class="nye" id="nye" hidden aria-live="polite"><b>Happy New Year!</b></div> with nothing otherwise), and when it is here it replaces the
    progress bar rather than sitting beside it: two readings of the same number
    in the same breath is one too many.
 
@@ -511,6 +612,11 @@ tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--ox-purple)}
       </div>
       <p class="drop-txt" id="dropTxt"></p>
     </div>
+    <!-- The payoff line, in its own fixed layer rather than in the clock's
+         column. In the column it would expand that column at the exact moment
+         the ball touches down, shoving the ball out from under itself on the
+         one frame everybody is looking at it. Fixed costs nothing in flow. -->
+    <div class="nye" id="nye" hidden aria-live="polite"><b>Happy New Year!</b></div>
     <div class="prog" id="prog" hidden>
       <div class="prog-bar"><i id="progFill"></i></div>
       <span id="progTxt"></span>
@@ -885,8 +991,30 @@ function left(ms){
      One millisecond back, because the close is midnight the next morning. */
   var DROPDAY=dr?new Date(CLOCK.close-1).toLocaleDateString('en-US',
       {timeZone:'America/New_York',month:'long',day:'numeric'}):'';
-  /* How long the finale runs. */
-  var FINAL=300000;
+  /* The year the ball lands in, read off the close in Eastern time rather
+     than written down, so a round that moves takes it along. */
+  var NYEAR=dr?new Date(CLOCK.close).toLocaleDateString('en-US',
+      {timeZone:'America/New_York',year:'numeric'}):'';
+  /* How long the finale runs, and how long the blackout runs inside it. */
+  var FINAL=300000,BLACKOUT=10000;
+  var nye=document.getElementById('nye');
+  /* Lights down. Toggled rather than set every tick so the scroll happens
+     once, and so the CSS transitions are not restarted every second. */
+  var blacked=false;
+  function blackout(on){
+    if(on===blacked)return;
+    blacked=on;
+    document.documentElement.classList.toggle('blackout',on);
+    if(nye)nye.hidden=!on||Date.now()<CLOCK.close;
+    /* The hero has to be on screen for any of this to mean anything, and at
+       ten seconds a reader is as likely to be down in the standings. The
+       scrim has already hidden the table by the time this lands, so there is
+       nothing being taken away from them. */
+    if(on){
+      try{window.scrollTo({top:0,behavior:'smooth'});}
+      catch(e){window.scrollTo(0,0);}
+    }
+  }
   /* The hero's art instance, if the hero is running fireworks this round.
      launch() already refuses under prefers-reduced-motion and when the
      particle budget is spent, so this never has to ask either question. */
@@ -930,6 +1058,7 @@ function left(ms){
       el.innerHTML='Opens in <b>'+left(CLOCK.open-now)+'</b>';
     }else if(now>=CLOCK.close){
       if(now-CLOCK.close<15000)volley();
+      if(nye)nye.hidden=!blacked;
       el.className='clock'+(dr?' nye':'');
       el.innerHTML=dr?'<b>Happy New Year</b> &middot; round closed'
                      :'<b>Round closed</b>';
@@ -952,6 +1081,16 @@ function left(ms){
       var s='Round ends in <b>'+left(CLOCK.close-now)+'</b>';
       if(next)s+=' &middot; '+next.label+' in <b>'+left(next.from-now)+'</b>';
       el.innerHTML=s;
+    }
+    /* Lights. On from ten seconds out until fourteen past the close, then
+       the standings come back, because the thing people came for is the
+       finishing order and they should not have to reload to see it. The
+       window is anchored on the close rather than on having watched the
+       countdown, so somebody opening the page five seconds after midnight
+       still gets the moment; somebody opening it the next morning does not. */
+    if(dr){
+      var tc=CLOCK.close-now;
+      blackout(tc<=BLACKOUT&&tc>-14000);
     }
     /* The ball, when this round has one. It stands in for the progress bar,
        so the bar is left hidden rather than drawn underneath it.
@@ -976,7 +1115,12 @@ function left(ms){
       dr.className='drop'+(now>=CLOCK.close?' landed'
                           :(CLOCK.close-now<=FINAL?' final'
                           :(CLOCK.close-now<=3600000?' soon':'')));
-      if(dx)dx.textContent=now>=CLOCK.close?'Happy New Year':('Midnight \u00b7 '+DROPDAY);
+      /* Once the payoff headline is up, the ball's own label saying the same
+         three words is just the same three words twice. It carries the year
+         instead, which is the one thing the headline does not say. */
+      if(dx)dx.textContent=now>=CLOCK.close
+        ?(blacked?NYEAR:'Happy New Year')
+        :('Midnight \u00b7 '+DROPDAY);
       return;
     }
     /* progress through the round */
