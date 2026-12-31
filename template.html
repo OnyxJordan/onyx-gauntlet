@@ -176,6 +176,8 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
 .clock.final.t10 .fin-num{--fs:2.2;color:#ffe9b0;
   text-shadow:0 0 30px rgba(245,196,81,.85),0 0 100px rgba(245,196,81,.45)}
 .clock.final.t10 .fin-lab{color:var(--ox-lilac)}
+/* And the line it all resolves into. */
+.clock.nye b{color:#f5c451;text-shadow:0 0 22px rgba(245,196,81,.45)}
 @media(max-width:560px){
   .clock.final{min-height:68px}
   .clock.final .fin-num{font-size:36px}
@@ -251,6 +253,17 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
 @keyframes dropring{from{transform:scale(1);opacity:.9}
                     to{transform:scale(3.6);opacity:0}}
 .drop.landed .drop-txt{color:var(--ox-lilac)}
+/* Landing keeps the gold the descent earned. `landed` replaces `final` rather
+   than adding to it, so without this the ball turns gold for the last five
+   minutes and then snaps back to house purple on the single frame it touches
+   down, which is the one frame of the whole round anybody will screenshot. */
+.drop.landed .drop-ball{background:radial-gradient(circle at 34% 30%,
+    #fff6dd 0%,#ffd874 42%,#f5c451 68%,#c98f19 100%);
+  box-shadow:0 0 40px 8px rgba(245,196,81,.75),
+    0 0 108px 24px rgba(245,196,81,.4)}
+.drop.landed .drop-ball::after{border-color:rgba(245,196,81,.55)}
+.drop.landed .drop-ball::before{border-color:rgba(245,196,81,.9)}
+.drop.landed .drop-txt{color:#f5c451;letter-spacing:.2em}
 
 @media(prefers-reduced-motion:reduce){
   .drop-ball{transition:none}
@@ -880,6 +893,7 @@ function left(ms){
       el.innerHTML='Opens in <b>'+left(CLOCK.open-now)+'</b>';
     }else if(now>=CLOCK.close){
       if(now-CLOCK.close<15000)volley();
+      el.className='clock'+(dr?' nye':'');
       el.innerHTML=dr?'<b>Happy New Year</b> &middot; round closed'
                      :'<b>Round closed</b>';
     }else if(CLOCK.close-now<=FINAL){
