@@ -56,7 +56,7 @@ if (!window.OXAPP) {
      this before og:image, and the pages had no site icon at all, so there was
      nothing for any of them to fall back to. -->
 <link rel="image_src" href="https://onyxjordan.github.io/onyx-gauntlet/og.png">
-<link rel="stylesheet" href="../site.css?v=92513d1f1b">
+<link rel="stylesheet" href="../site.css?v=5f8af4ee56">
 <style>
 /* Leaderboard page only. Everything shared with the homepage is in
    site.css, linked above. */
@@ -162,7 +162,14 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
 .clock.final .fin-num{display:block;font:700 46px/1 var(--ox-mono);
   font-variant-numeric:tabular-nums;color:#f5c451;--fs:1;
   transform:scale(var(--fs));
-  text-shadow:0 0 18px rgba(245,196,81,.5),0 0 54px rgba(245,196,81,.22)}
+  /* Gold first, dark last. Shadows paint front-to-back in list order, so
+     listing the dark halo first put it IN FRONT of the gold bloom and wiped
+     it out: the number went grey the moment a shell went off behind it,
+     which was the exact case the halo was added for. Gold in front, dark
+     behind it as the ground. Its own stack, because a text-shadow inherited
+     from .clock is replaced wholesale by this declaration, not added to. */
+  text-shadow:0 0 18px rgba(245,196,81,.5),0 0 54px rgba(245,196,81,.22),
+    0 0 9px var(--ox-black),0 0 22px var(--ox-black)}
 /* tick() rewrites this element every second, so the node is new each time and
    the animation replays by itself. The pop IS the second passing, rather than
    a loop that happens to run at the same rate and drifts out of step with it
@@ -172,9 +179,11 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
   100%{transform:scale(var(--fs));opacity:1}}
 .clock.final .fin-num{animation:finpop .46s cubic-bezier(.2,.9,.25,1) both}
 .clock.final.under .fin-num{--fs:1.62;
-  text-shadow:0 0 26px rgba(245,196,81,.6),0 0 80px rgba(245,196,81,.3)}
+  text-shadow:0 0 26px rgba(245,196,81,.6),0 0 80px rgba(245,196,81,.3),
+    0 0 10px var(--ox-black),0 0 24px var(--ox-black)}
 .clock.final.t10 .fin-num{--fs:2.2;color:#ffe9b0;
-  text-shadow:0 0 30px rgba(245,196,81,.85),0 0 100px rgba(245,196,81,.45)}
+  text-shadow:0 0 30px rgba(245,196,81,.85),0 0 100px rgba(245,196,81,.45),
+    0 0 12px var(--ox-black),0 0 28px var(--ox-black)}
 .clock.final.t10 .fin-lab{color:var(--ox-lilac)}
 /* And the line it all resolves into. */
 .clock.nye b{color:#f5c451;text-shadow:0 0 22px rgba(245,196,81,.45)}
@@ -1294,6 +1303,6 @@ if (window.OXAPP && 'serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../onyx.js?v=92513d1f1b" defer></script>
+<script src="../onyx.js?v=5f8af4ee56" defer></script>
 </body>
 </html>
