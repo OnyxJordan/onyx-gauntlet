@@ -141,6 +141,65 @@ tr.t1 .pz{background:var(--ox-mint);color:var(--ox-black);border-color:var(--ox-
 .clock.hot i{font-style:normal;animation:hotpulse 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.clock.hot i{animation:none}}
 
+/* The last five minutes.
+
+   A board that has been counting down in days for four days should not go
+   quiet at the one moment it actually matters. So the final five minutes are
+   a different object: the seconds appear, the digits take the gold the prizes
+   are written in, and each one lands with its own beat. Three tiers, each
+   louder: five minutes, the last minute, the last ten seconds.
+
+   The size changes by TRANSFORM, not font-size. Scaling the glyph leaves its
+   layout box alone, so the ball hanging below does not get shoved down twice
+   while it is in the middle of its descent. --fs is the tier's scale and the
+   pop multiplies it, which is why the keyframes read it rather than naming
+   absolute numbers. */
+.clock{min-height:0;transition:min-height .6s cubic-bezier(.3,.8,.3,1)}
+.clock.final{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;min-height:84px;margin-top:14px}
+.clock.final .fin-lab{font:500 10px var(--ox-mono);letter-spacing:.34em;
+  text-transform:uppercase;color:var(--ox-mut)}
+.clock.final .fin-num{display:block;font:700 46px/1 var(--ox-mono);
+  font-variant-numeric:tabular-nums;color:#f5c451;--fs:1;
+  transform:scale(var(--fs));
+  text-shadow:0 0 18px rgba(245,196,81,.5),0 0 54px rgba(245,196,81,.22)}
+/* tick() rewrites this element every second, so the node is new each time and
+   the animation replays by itself. The pop IS the second passing, rather than
+   a loop that happens to run at the same rate and drifts out of step with it
+   by the end of the fifth minute. */
+@keyframes finpop{0%{transform:scale(calc(var(--fs) * 1.17));opacity:.45}
+  60%{transform:scale(var(--fs));opacity:1}
+  100%{transform:scale(var(--fs));opacity:1}}
+.clock.final .fin-num{animation:finpop .46s cubic-bezier(.2,.9,.25,1) both}
+.clock.final.under .fin-num{--fs:1.62;
+  text-shadow:0 0 26px rgba(245,196,81,.6),0 0 80px rgba(245,196,81,.3)}
+.clock.final.t10 .fin-num{--fs:2.2;color:#ffe9b0;
+  text-shadow:0 0 30px rgba(245,196,81,.85),0 0 100px rgba(245,196,81,.45)}
+.clock.final.t10 .fin-lab{color:var(--ox-lilac)}
+@media(max-width:560px){
+  .clock.final{min-height:68px}
+  .clock.final .fin-num{font-size:36px}
+}
+/* The ball is landing while this runs, so it burns harder as it arrives, and
+   it turns gold on the way down: at ten seconds the digits, the sparks and
+   the label have all gone gold and a purple ball is the one thing in the
+   hero still dressed for an ordinary day. */
+@keyframes ballgold{0%,100%{box-shadow:0 0 30px 5px rgba(245,196,81,.6),
+    0 0 72px 14px rgba(245,196,81,.3)}
+  50%{box-shadow:0 0 44px 9px rgba(245,196,81,.9),
+    0 0 110px 26px rgba(245,196,81,.5)}}
+.drop.final .drop-ball{background:radial-gradient(circle at 34% 30%,
+    #fff6dd 0%,#ffd874 42%,#f5c451 68%,#c98f19 100%);
+  animation:ballgold 1s ease-in-out infinite}
+.drop.final .drop-ball::after{border-color:rgba(245,196,81,.55)}
+.drop.final .drop-txt{color:#f5c451}
+@media(prefers-reduced-motion:reduce){
+  .clock{transition:none}
+  .clock.final .fin-num{animation:none}
+  .drop.final .drop-ball{animation:none;
+    box-shadow:0 0 30px 5px rgba(245,196,81,.6)}
+}
+
 /* The ball drop. Rendered only for the New Year round (build.py fills
        <div class="drop" id="drop" hidden>
       <div class="drop-track" aria-hidden="true">
@@ -805,6 +864,38 @@ function left(ms){
      One millisecond back, because the close is midnight the next morning. */
   var DROPDAY=dr?new Date(CLOCK.close-1).toLocaleDateString('en-US',
       {timeZone:'America/New_York',month:'long',day:'numeric'}):'';
+  /* How long the finale runs. */
+  var FINAL=300000;
+  /* The hero's art instance, if the hero is running fireworks this round.
+     launch() already refuses under prefers-reduced-motion and when the
+     particle budget is spent, so this never has to ask either question. */
+  function heroArt(){
+    var c=document.querySelector('.hero-fall');
+    return (c&&c._oxArt&&c._oxArt.fw)?c._oxArt:null;
+  }
+  /* One shell a second through the last ten, three a second through the last
+     three, keyed on the second itself so a double tick cannot double-fire. */
+  var lastShell=-1;
+  function shells(secs){
+    if(secs>10||secs===lastShell)return;
+    lastShell=secs;
+    var a=heroArt();if(!a)return;
+    for(var i=0,n=secs<=3?3:1;i<n;i++)a.launch();
+  }
+  /* Midnight. Fired once, and only for somebody who is actually there for it:
+     a page opened at nine the next morning is also past the close, and it
+     should not be greeted by a volley for a moment that happened hours ago. */
+  var popped=false;
+  function volley(){
+    if(popped)return;popped=true;
+    var a=heroArt();if(!a)return;
+    var i=0;
+    (function go(){
+      if(i++>=14)return;
+      a.launch();a.launch();
+      setTimeout(go,170);
+    })();
+  }
   function tick(){
     var now=Date.now(),hot=null,next=null;
     for(var i=0;i<(CLOCK.boosts||[]).length;i++){
@@ -817,7 +908,20 @@ function left(ms){
     if(now<CLOCK.open){
       el.innerHTML='Opens in <b>'+left(CLOCK.open-now)+'</b>';
     }else if(now>=CLOCK.close){
-      el.innerHTML='<b>Round closed</b>';
+      if(now-CLOCK.close<15000)volley();
+      el.innerHTML=dr?'<b>Happy New Year</b> &middot; round closed'
+                     :'<b>Round closed</b>';
+    }else if(CLOCK.close-now<=FINAL){
+      /* Round up, so the last visible number is 1 and it is replaced by the
+         close rather than by a 0 that sits there for a second looking like a
+         board that has stopped working. */
+      var secs=Math.ceil((CLOCK.close-now)/1000),
+          under=secs<60,t10=secs<=10;
+      el.className='clock final'+(under?' under':'')+(t10?' t10':'');
+      el.innerHTML='<span class="fin-lab">'+(t10?'Closing':'Round closes in')
+        +'</span><b class="fin-num">'
+        +(under?secs:Math.floor(secs/60)+':'+('0'+secs%60).slice(-2))+'</b>';
+      shells(secs);
     }else if(hot){
       /* The one state worth interrupting someone for. */
       el.innerHTML='<i>&#9679;</i> <b>'+hot.label+' live now</b> &middot; ends in <b>'
@@ -848,7 +952,8 @@ function left(ms){
           run=(trk?trk.offsetHeight:172)-db.offsetHeight-5;
       db.style.top=(dpct*run).toFixed(1)+'px';
       dr.className='drop'+(now>=CLOCK.close?' landed'
-                          :(CLOCK.close-now<=3600000?' soon':''));
+                          :(CLOCK.close-now<=FINAL?' final'
+                          :(CLOCK.close-now<=3600000?' soon':'')));
       if(dx)dx.textContent=now>=CLOCK.close?'Happy New Year':('Midnight \u00b7 '+DROPDAY);
       return;
     }
@@ -863,8 +968,18 @@ function left(ms){
         now>=CLOCK.close?'Complete':'Day '+day+' of '+CLOCK.days;
     }
   }
+  /* Aligned to the wall clock rather than run on a fixed interval. A timer
+     that drifts a few milliseconds an hour is invisible for four days and
+     then shows the same number twice and skips one, which lands exactly in
+     the last minute, which is the one minute somebody is watching the digits
+     rather than the standings. Realigned only near the close, so the rest of
+     the round costs what it always did. */
   tick();
-  setInterval(tick,1000);
+  (function loop(){
+    var now=Date.now(),ms=CLOCK.close-now,near=ms>0&&ms<=FINAL+60000;
+    setTimeout(function(){tick();loop();},
+      near?Math.max(60,1000-now%1000):1000);
+  })();
 })();
 
 /* ------------------------------------------------------------- track me */
