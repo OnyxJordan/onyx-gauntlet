@@ -609,13 +609,17 @@
   // phone as on a desktop even though the grids differ by a factor of three.
   var GRAV = 54;      // cells per second per second, for shells and sparks
   Art.prototype.launch = function (tx, ty) {
-    if (REDUCED || this.fall.length > 420) return;
+    if (REDUCED || this.fall.length > 1100) return;
     var r = Math.random, cols = this.cols, rows = this.rows;
     // Aim somewhere in the upper half by default. A shell that bursts low
     // puts its sparks behind the headline instead of above it.
     if (tx === undefined || tx < -1e3) {
       tx = cols * (0.12 + r() * 0.76);
-      ty = rows * (0.12 + r() * 0.34);
+      // Burst high. The copy band starts at 39% of the hero on desktop and
+      // 25% on a phone, and a shell aimed at 46% detonates directly on the
+      // sub-line. Sparks still rain down through it, which is the part worth
+      // keeping; it is the dense centre that should be in the sky.
+      ty = rows * (0.09 + r() * 0.23);
     } else {
       tx += (r() - 0.5) * cols * 0.1;
       ty += (r() - 0.5) * rows * 0.14;
@@ -645,7 +649,7 @@
     // which is exactly what snow looks like, which is what Jordan saw. What
     // makes a burst read is that a lot of light appears at one point at one
     // instant, flies out together, and is gone.
-    var n = 86 + ((r() * 34) | 0);
+    var n = 132 + ((r() * 48) | 0);
     // Speeds are a narrow band, not a range. Spread them and the ring smears
     // into a cloud; keep them close and the sparks stay a shell with an edge,
     // which is the shape the eye recognises. The inner quarter is genuinely
@@ -654,7 +658,7 @@
     for (var i = 0; i < n; i++) {
       var a = off + (i / n) * 6.283 + (r() - 0.5) * 0.1;
       var inner = i % 4 === 0;
-      var s = (inner ? 15 + r() * 5 : 36 + r() * 8);
+      var s = (inner ? 19 + r() * 6 : 46 + r() * 10);
       this.fall.push({
         fw: 1, k: 1, x: x, y: y,
         vx: Math.cos(a) * s, vy: Math.sin(a) * s / 1.6,
@@ -821,7 +825,7 @@
           // radius of a burst as much as the speed does. At 0.2 a spark
           // covered about six tenths of its speed in cells, and every burst
           // came out the size of a thumbprint on a grid 229 cells wide.
-          if (lf.k) { var dg = Math.pow(0.3, ds); lf.vx *= dg; lf.vy *= dg; }
+          if (lf.k) { var dg = Math.pow(0.36, ds); lf.vx *= dg; lf.vy *= dg; }
           lf.x += lf.vx * ds; lf.y += lf.vy * ds;
           // The shell bursts at the top of its arc, where it stops climbing.
           if (!lf.k && (lf.vy >= -3 || lf.age >= lf.life)) {

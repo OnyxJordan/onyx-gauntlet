@@ -112,6 +112,29 @@
    for ten. At the veil's opacity it read as dust. It is held just under full
    so the white headline still wins where they overlap. */
 :root[data-theme="newyear"] .hero-fall{opacity:.88}
+/* Jordan: the explosions cover too many words. The answer is not a smaller
+   firework, it is copy that wins. The canvas is already behind the text, so
+   this is contrast, not layering: thin letterspaced mono over a gold spark
+   has nothing to sit on. A dark halo gives every glyph its own ground, which
+   lets the bursts get bigger rather than smaller.
+
+   Masking the canvas was the other option and it is the wrong one: the copy
+   band runs 39 to 59 percent of the hero on desktop but 25 to 51 on a phone
+   and 29 to 64 on the fold, so a band wide enough to cover all three would
+   cut the hole through most of the sky. */
+:root[data-theme="newyear"] .hero-sub,
+:root[data-theme="newyear"] .boost,
+:root[data-theme="newyear"] .clock,
+:root[data-theme="newyear"] .drop-txt{
+  text-shadow:0 0 6px var(--ox-black),0 0 13px var(--ox-black),
+              0 0 24px var(--ox-black)}
+/* The pill is a shape, not just text, so it gets a ground rather than a halo
+   or the sparks read straight through the middle of it. */
+:root[data-theme="newyear"] .boost{background:rgba(6,9,18,.62)}
+/* The headline is big enough to hold its own, so this is only enough to stop
+   a burst detonating directly behind a letter from eating its edge. */
+:root[data-theme="newyear"] .hero h1{
+  text-shadow:0 0 26px rgba(6,9,18,.8),0 0 64px rgba(6,9,18,.55)}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* A class that sets display beats the hidden attribute on specificity alone,
