@@ -953,7 +953,12 @@ DROP = """    <div class="drop" id="drop" hidden>
         <i class="drop-ball" id="dropBall"></i>
       </div>
       <p class="drop-txt" id="dropTxt"></p>
-    </div>"""
+    </div>
+    <!-- The payoff line, in its own fixed layer rather than in the clock's
+         column. In the column it would expand that column at the exact moment
+         the ball touches down, shoving the ball out from under itself on the
+         one frame everybody is looking at it. Fixed costs nothing in flow. -->
+    <div class="nye" id="nye" hidden aria-live="polite"><b>Happy New Year!</b></div>"""
 
 
 def drop_html():
